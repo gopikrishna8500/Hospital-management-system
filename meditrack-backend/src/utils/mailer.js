@@ -1,25 +1,18 @@
 
 const nodemailer = require("nodemailer");
 
-/* =========================================
-   GMAIL SMTP CONFIGURATION
-========================================= */
-
+// Gmail SMTP configuration
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
   port: 465,
   secure: true,
-
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
 });
 
-/* =========================================
-   SEND EMAIL
-========================================= */
-
+// Send email
 const sendMail = async (to, subject, htmlContent) => {
   if (!to) {
     throw new Error("Recipient email is required");
