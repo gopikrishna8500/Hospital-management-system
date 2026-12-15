@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import API from "../api";
 import { doctorsData } from "../data/doctorsData";
-
 const AppointmentForm = () => {
   /* =========================
      STATE
@@ -17,6 +16,17 @@ const AppointmentForm = () => {
     appointment_time: "",
   });
   const [loading, setLoading] = useState(false);
+  const CONSULTATION_FEE = 500;
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   /* =========================
      HANDLE INPUT CHANGE
@@ -60,26 +70,76 @@ const AppointmentForm = () => {
     setLoading(true);
 
     try {
-      await API.post("/appointments", form);
-
-      alert("Appointment booked & Email sent ✅");
-
-      setForm({
-        patient_id: "",
-        patient_name: "",
-        email: "",
-        mobile: "",
-        doctor_name: "",
-        department: "",
-        appointment_date: "",
-        appointment_time: "",
+      // 1. Create Razorpay order
+      const orderResponse = await API.post("/payment/create-order", {
+        amount: CONSULTATION_FEE,
       });
-    } catch (err) {
-      console.error(err);
-      alert("Booking failed ❌");
-    }
 
-    setLoading(false);
+      const { order } = orderResponse.data;
+
+      // 2. Razorpay Checkout
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "MediTrack",
+        description: "Hospital Consultation",
+        order_id: order.id,
+
+        prefill: {
+          name: form.patient_name,
+          email: form.email,
+          contact: form.mobile,
+        },
+
+        theme: {
+          color: "#0d9488",
+        },
+
+        handler: async function (response) {
+          try {
+            // 3. Save appointment after successful payment
+            await API.post("/appointments", {
+              ...form,
+              payment_id: response.razorpay_payment_id,
+              order_id: response.razorpay_order_id,
+              payment_status: "PAID",
+            });
+
+            alert("Payment successful & Appointment booked ✅");
+
+            setForm({
+              patient_id: "",
+              patient_name: "",
+              email: "",
+              mobile: "",
+              doctor_name: "",
+              department: "",
+              appointment_date: "",
+              appointment_time: "",
+            });
+          } catch (error) {
+            console.error(error);
+            alert("Payment successful, but appointment booking failed ❌");
+          }
+
+          setLoading(false);
+        },
+
+        modal: {
+          ondismiss: function () {
+            setLoading(false);
+          },
+        },
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.open();
+    } catch (error) {
+      console.error("Payment error:", error);
+      alert("Unable to start payment ❌");
+      setLoading(false);
+    }
   };
 
   /* =========================
@@ -175,8 +235,7 @@ const AppointmentForm = () => {
         disabled={loading}
         className="bg-teal-600 text-white w-full py-2 mt-4 rounded-md hover:bg-teal-500 transition disabled:opacity-50"
       >
-        {loading ? "Booking..." : "Book Appointment"}
-      </button>
+        {loading ? "Processing..." : `Pay ₹${CONSULTATION_FEE} & Book Appointment`}      </button>
     </div>
   );
 };
