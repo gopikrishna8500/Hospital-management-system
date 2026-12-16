@@ -17,6 +17,7 @@ import TestimonialsSection from "./components/TestimonialsSection";
 import WhyChooseUsSection from "./components/WhyChooseUsSection";
 import HowItWorksSection from "./components/HowItWorksSection";
 import FAQSection from "./components/FAQSection";
+import AppointmentConfirmation from "./pages/AppointmentConfirmation";
 
 import AppointmentForm from "./pages/AppointmentForm";
 import Appointments from "./pages/Appointments";
@@ -192,7 +193,10 @@ function AppContent() {
           path="/appointments/form"
           element={<AppointmentForm />}
         />
-
+        <Route
+          path="/appointment-confirmation"
+          element={<AppointmentConfirmation />}
+        />
 
         {/* =====================================================
             PUBLIC ROUTES
@@ -334,9 +338,9 @@ function AppContent() {
         ===================================================== */}
 
         <Route element={<DashboardLayout />}>
-  <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
-  <Route path="/staff-dashboard" element={<StaffDashboard />} />
-</Route>
+          <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
+          <Route path="/staff-dashboard" element={<StaffDashboard />} />
+        </Route>
 
 
         {/* =====================================================
@@ -370,6 +374,7 @@ function AppContent() {
             element={<Appointments />}
           />
 
+
           <Route
             path="/beds"
             element={<BedManagement />}
@@ -394,6 +399,7 @@ function AppContent() {
             path="/admin-departments"
             element={<AdminDepartments />}
           />
+
 
         </Route>
 
