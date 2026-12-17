@@ -105,7 +105,7 @@ const PharmacyPage = () => {
     <div className="min-h-screen overflow-hidden bg-slate-50">
 
       {/* HERO SECTION */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-teal-800 px-6 pb-32 pt-20 text-white">
+      <section className="relative isolate overflow-hidden bg-linear-to-br from-slate-950 via-teal-950 to-teal-800 px-6 pb-32 pt-20 text-white">
 
         <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-teal-400/10 blur-3xl" />
         <div className="absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
@@ -178,14 +178,14 @@ const PharmacyPage = () => {
             transition={{ duration: 0.9, delay: 0.2 }}
           >
 
-            <div className="absolute -inset-5 rounded-[2rem] bg-teal-400/10 blur-2xl" />
+            <div className="absolute -inset-5 rounded-4xl bg-teal-400/10 blur-2xl" />
 
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-sm">
+            <div className="relative overflow-hidden rounded-4xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-sm">
 
               <img
                 src="https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&w=1200&q=85"
                 alt="Pharmacy medicines and healthcare products"
-                className="h-[350px] w-full rounded-[1.5rem] object-cover sm:h-[440px]"
+                className="h-87.5 w-full rounded-3xl object-cover sm:h-110"
               />
 
               <div className="absolute bottom-8 left-8 right-8 rounded-2xl border border-white/20 bg-slate-950/75 p-5 backdrop-blur-xl">
@@ -313,7 +313,7 @@ const PharmacyPage = () => {
             <img
               src="https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&w=1000&q=85"
               alt="Pharmacy shelves with medicine products"
-              className="h-[400px] w-full rounded-3xl object-cover shadow-xl"
+              className="h-100 w-full rounded-3xl object-cover shadow-xl"
             />
 
             <div className="absolute -bottom-6 -left-4 rounded-2xl bg-white p-5 shadow-xl sm:-left-7">
@@ -518,7 +518,7 @@ const PharmacyPage = () => {
       {/* MEDICATION SAFETY */}
       <section className="px-6 py-20">
 
-        <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-teal-950 to-slate-900 p-8 text-white shadow-2xl sm:p-12 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-4xl bg-linear-to-br from-teal-950 to-slate-900 p-8 text-white shadow-2xl sm:p-12 lg:grid-cols-2">
 
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -582,7 +582,7 @@ const PharmacyPage = () => {
             <img
               src="https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?auto=format&fit=crop&w=1100&q=85"
               alt="Pharmaceutical medicines and healthcare supplies"
-              className="h-[340px] w-full rounded-2xl object-cover shadow-2xl sm:h-[400px]"
+              className="h-85 w-full rounded-2xl object-cover shadow-2xl sm:h-100"
             />
 
           </motion.div>

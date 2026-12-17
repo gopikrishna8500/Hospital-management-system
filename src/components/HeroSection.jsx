@@ -132,7 +132,7 @@ const HeroSection = () => {
       ================================= */}
 
       <section
-        className="relative h-[680px] min-h-[600px] w-full overflow-hidden bg-slate-950 sm:h-[750px] lg:h-[850px]"
+        className="relative h-170 min-h-150 w-full overflow-hidden bg-slate-950 sm:h-187.5 lg:h-212.5"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         aria-label="MediTrack introduction"
@@ -161,9 +161,9 @@ const HeroSection = () => {
         </AnimatePresence>
 
         {/* Image Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/75 to-slate-950/35" />
+        <div className="absolute inset-0 bg-linear-to-r from-slate-950/95 via-slate-950/75 to-slate-950/35" />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-slate-950/20" />
+        <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-slate-950/20" />
 
         {/* Decorative Background */}
         <div className="pointer-events-none absolute -left-40 top-1/4 h-96 w-96 rounded-full bg-teal-500/10 blur-[100px]" />
@@ -207,7 +207,7 @@ const HeroSection = () => {
 
                   {currentSlide.title}
 
-                  <span className="mt-2 block bg-gradient-to-r from-teal-300 via-cyan-300 to-teal-100 bg-clip-text text-transparent">
+                  <span className="mt-2 block bg-linear-to-r from-teal-300 via-cyan-300 to-teal-100 bg-clip-text text-transparent">
                     {currentSlide.highlight}
                   </span>
 
@@ -355,12 +355,12 @@ const HeroSection = () => {
           PREMIUM MEDTRACK INTRODUCTION
       ================================= */}
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-teal-900 py-24 text-white md:py-32">
+      <section className="relative overflow-hidden bg-linear-to-br from-slate-950 via-teal-950 to-teal-900 py-24 text-white md:py-32">
 
         {/* Background Decorations */}
-        <div className="pointer-events-none absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-teal-500/15 blur-[110px]" />
+        <div className="pointer-events-none absolute -left-40 -top-40 h-125 w-125 rounded-full bg-teal-500/15 blur-[110px]" />
 
-        <div className="pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full bg-cyan-400/10 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-40 -right-32 h-125 w-125 rounded-full bg-cyan-400/10 blur-[110px]" />
 
         <div className="pointer-events-none absolute inset-0 opacity-[0.04]">
           <div
@@ -402,7 +402,7 @@ const HeroSection = () => {
             >
               Intelligent Hospital Management
 
-              <span className="mt-3 block bg-gradient-to-r from-teal-300 to-cyan-300 bg-clip-text text-transparent">
+              <span className="mt-3 block bg-linear-to-r from-teal-300 to-cyan-300 bg-clip-text text-transparent">
                 Powered by MediTrack
               </span>
             </motion.h2>
@@ -486,7 +486,7 @@ const HeroSection = () => {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1.2 }}
-            className="mx-auto mt-20 h-px max-w-4xl origin-center bg-gradient-to-r from-transparent via-teal-400/50 to-transparent"
+            className="mx-auto mt-20 h-px max-w-4xl origin-center bg-linear-to-r from-transparent via-teal-400/50 to-transparent"
           />
 
           <p className="mt-7 text-center text-xs font-medium tracking-widest text-teal-100/50">

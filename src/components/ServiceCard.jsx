@@ -23,7 +23,7 @@ const ServiceCard = ({
         {/* Icon and Optional Category */}
         <div className="mb-7 flex items-start justify-between">
 
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
             {Icon && <Icon size={31} strokeWidth={1.8} />}
           </div>
 

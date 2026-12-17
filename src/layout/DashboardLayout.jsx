@@ -340,7 +340,7 @@ const DashboardLayout = () => {
           flex h-screen w-72 flex-col
           overflow-y-auto
           border-r border-teal-800/40
-          bg-gradient-to-b from-teal-950 via-teal-950 to-slate-950
+          bg-linear-to-b from-teal-950 via-teal-950 to-slate-950
           px-5 py-6 text-white
           shadow-2xl
           transition-transform duration-300 ease-in-out
@@ -361,7 +361,7 @@ const DashboardLayout = () => {
 
           <div className="flex items-center gap-3">
 
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-950/40">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-950/40">
               <Hospital size={27} className="text-white" />
             </div>
 

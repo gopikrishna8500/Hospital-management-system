@@ -41,7 +41,7 @@ const AppointmentPopup = ({ open, setOpen }) => {
       {open && (
 
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/70 px-4 py-8 backdrop-blur-sm"
+          className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-slate-950/70 px-4 py-8 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -72,7 +72,7 @@ const AppointmentPopup = ({ open, setOpen }) => {
             </button>
 
             {/* HEADER */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-teal-700 px-7 pb-10 pt-10 text-white sm:px-10">
+            <div className="relative overflow-hidden bg-linear-to-br from-slate-950 via-teal-950 to-teal-700 px-7 pb-10 pt-10 text-white sm:px-10">
 
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />
 

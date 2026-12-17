@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 const EmergencyBanner = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-r from-red-950 via-red-800 to-rose-700 py-12 md:py-14">
+    <section className="relative overflow-hidden bg-linear-to-r from-red-950 via-red-800 to-rose-700 py-12 md:py-14">
 
       {/* Background Decorations */}
       <div className="absolute -left-20 top-0 h-64 w-64 rounded-full bg-red-400/10 blur-3xl" />
@@ -14,7 +14,7 @@ const EmergencyBanner = () => {
       <div className="absolute -right-20 bottom-0 h-64 w-64 rounded-full bg-orange-300/10 blur-3xl" />
 
       <div className="absolute inset-0 opacity-[0.05]">
-        <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:25px_25px]" />
+        <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] bg-size-[25px_25px]" />
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 px-5 text-center sm:px-6 md:flex-row md:text-left lg:px-8">
@@ -96,7 +96,7 @@ const EmergencyBanner = () => {
       </div>
 
       {/* Bottom Accent */}
-      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-red-400 via-orange-300 to-red-500" />
+      <div className="absolute bottom-0 left-0 h-1 w-full bg-linear-to-r from-red-400 via-orange-300 to-red-500" />
 
     </section>
   );

@@ -189,10 +189,10 @@ const DoctorProfile = () => {
     !availability.toLowerCase().includes("not available");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-teal-50/40">
+    <div className="min-h-screen bg-linear-to-b from-slate-50 via-white to-teal-50/40">
 
       {/* Hero Background */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-teal-900 to-cyan-900 pt-12 pb-40">
+      <section className="relative overflow-hidden bg-linear-to-r from-slate-950 via-teal-900 to-cyan-900 pt-12 pb-40">
 
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl" />
 
@@ -375,7 +375,7 @@ const DoctorProfile = () => {
                       </p>
                     </div>
 
-                    <p className="text-base font-bold text-slate-800 break-words">
+                    <p className="text-base font-bold text-slate-800 wrap-break-word">
                       {item.value}
                     </p>
                   </motion.div>
@@ -388,7 +388,7 @@ const DoctorProfile = () => {
           {/* Appointment CTA */}
           <div className="px-7 md:px-12 pb-10 md:pb-12">
 
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-teal-900 to-cyan-900 p-8 md:p-10">
+            <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 p-8 md:p-10">
 
               <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-cyan-400/10 blur-3xl" />
 

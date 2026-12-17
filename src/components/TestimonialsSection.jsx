@@ -50,7 +50,7 @@ const TestimonialsSection = () => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-cyan-50/50 py-20 md:py-28">
+    <section className="relative overflow-hidden bg-linear-to-b from-white via-slate-50 to-cyan-50/50 py-20 md:py-28">
 
       {/* Background Decorations */}
       <div className="absolute top-20 left-0 w-72 h-72 bg-cyan-100/40 rounded-full blur-3xl -translate-x-1/2" />
@@ -76,7 +76,7 @@ const TestimonialsSection = () => {
 
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight mb-6">
             What Healthcare Professionals{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-teal-600 to-cyan-500">
               Say About Us
             </span>
           </h2>
@@ -123,7 +123,7 @@ const TestimonialsSection = () => {
               </div>
 
               {/* Testimonial Message */}
-              <p className="text-gray-600 text-base leading-8 mb-9 flex-grow">
+              <p className="text-gray-600 text-base leading-8 mb-9 grow">
                 "{testimonial.message}"
               </p>
 
@@ -133,7 +133,7 @@ const TestimonialsSection = () => {
               {/* Profile */}
               <div className="flex items-center gap-4">
 
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-teal-200">
+                <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-teal-500 to-cyan-600 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-teal-200">
                   {testimonial.initials}
                 </div>
 
@@ -150,7 +150,7 @@ const TestimonialsSection = () => {
               </div>
 
               {/* Bottom Accent */}
-              <div className="absolute bottom-0 left-8 right-8 h-1 bg-gradient-to-r from-teal-500 to-cyan-400 rounded-t-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute bottom-0 left-8 right-8 h-1 bg-linear-to-r from-teal-500 to-cyan-400 rounded-t-full opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
             </motion.div>
           ))}
@@ -165,7 +165,7 @@ const TestimonialsSection = () => {
           transition={{ duration: 0.7 }}
           className="mt-16"
         >
-          <div className="bg-gradient-to-r from-slate-900 via-teal-900 to-cyan-900 rounded-3xl px-8 py-10 md:px-12 md:py-12 text-center relative overflow-hidden">
+          <div className="bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 rounded-3xl px-8 py-10 md:px-12 md:py-12 text-center relative overflow-hidden">
 
             <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl" />
 

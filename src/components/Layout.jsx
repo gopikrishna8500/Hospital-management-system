@@ -72,7 +72,7 @@ const Layout = () => {
             aria-label="MediTrack Home"
           >
 
-            <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-teal-500 to-teal-800 text-white shadow-lg shadow-teal-700/20 transition-transform duration-300 group-hover:scale-105">
+            <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-linear-to-br from-teal-500 to-teal-800 text-white shadow-lg shadow-teal-700/20 transition-transform duration-300 group-hover:scale-105">
 
               <HeartPulse size={27} strokeWidth={2.2} />
 
@@ -123,7 +123,7 @@ const Layout = () => {
 
             <Link
               to="/appointments/form"
-              className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-500 hover:to-cyan-600 hover:shadow-teal-500/30"
+              className="group inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-teal-600 to-teal-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:from-teal-500 hover:to-cyan-600 hover:shadow-teal-500/30"
             >
               Book Appointment
 
@@ -228,7 +228,7 @@ const Layout = () => {
 
                   <Link
                     to="/appointments/form"
-                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all hover:from-teal-500 hover:to-cyan-600"
+                    className="flex w-full items-center justify-center gap-3 rounded-xl bg-linear-to-r from-teal-600 to-teal-700 px-5 py-4 text-sm font-bold text-white shadow-lg shadow-teal-700/20 transition-all hover:from-teal-500 hover:to-cyan-600"
                   >
                     <CalendarDays size={19} />
 

@@ -15,7 +15,7 @@ const CallToActionSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-teal-900 py-24 text-white md:py-32">
+    <section className="relative overflow-hidden bg-linear-to-br from-slate-950 via-teal-950 to-teal-900 py-24 text-white md:py-32">
 
       {/* Background Decorations */}
       <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-teal-500/10 blur-3xl" />
@@ -23,7 +23,7 @@ const CallToActionSection = () => {
       <div className="absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-cyan-400/10 blur-3xl" />
 
       <div className="absolute inset-0 opacity-[0.06]">
-        <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:30px_30px]" />
+        <div className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] bg-size-[30px_30px]" />
       </div>
 
       {/* Main Content */}
@@ -49,7 +49,7 @@ const CallToActionSection = () => {
           {/* Heading */}
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
             Ready to Transform Your{" "}
-            <span className="bg-gradient-to-r from-teal-300 via-cyan-200 to-white bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-teal-300 via-cyan-200 to-white bg-clip-text text-transparent">
               Hospital Management?
             </span>
           </h2>

@@ -24,7 +24,7 @@ const FloatingEmergency = () => {
       <span className="absolute h-16 w-16 animate-ping rounded-full bg-red-500/30" />
 
       {/* Main Emergency Button */}
-      <span className="relative flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-red-500 to-red-700 text-white shadow-[0_8px_30px_rgba(220,38,38,0.4)] transition-all duration-300 group-hover:from-red-600 group-hover:to-red-800">
+      <span className="relative flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-red-500 to-red-700 text-white shadow-[0_8px_30px_rgba(220,38,38,0.4)] transition-all duration-300 group-hover:from-red-600 group-hover:to-red-800">
 
         <PhoneCall
           size={27}

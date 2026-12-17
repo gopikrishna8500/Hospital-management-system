@@ -91,7 +91,7 @@ const DischargeForm = ({ patientId }) => {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/50 py-10 px-4 sm:px-6">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-teal-50/50 py-10 px-4 sm:px-6">
 
         <div className="max-w-5xl mx-auto">
 
@@ -171,7 +171,7 @@ const DischargeForm = ({ patientId }) => {
             >
 
               {/* Card Header */}
-              <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-teal-900 to-cyan-900 px-7 py-8 md:px-10">
+              <div className="relative overflow-hidden bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 px-7 py-8 md:px-10">
 
                 <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl" />
 
@@ -378,7 +378,7 @@ const DischargeForm = ({ patientId }) => {
                       )}
                     </div>
 
-                    <div className="bg-gradient-to-r from-teal-50 to-cyan-50 border border-teal-100 rounded-xl p-5">
+                    <div className="bg-linear-to-r from-teal-50 to-cyan-50 border border-teal-100 rounded-xl p-5">
                       <p className="text-sm text-gray-500 mb-2">
                         Amount to be recorded
                       </p>
@@ -421,7 +421,7 @@ const DischargeForm = ({ patientId }) => {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-bold shadow-lg shadow-red-200 hover:from-red-700 hover:to-rose-700 hover:-translate-y-1 transition-all duration-300"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-linear-to-r from-red-600 to-rose-600 text-white font-bold shadow-lg shadow-red-200 hover:from-red-700 hover:to-rose-700 hover:-translate-y-1 transition-all duration-300"
                   >
                     <ClipboardCheck size={19} />
                     Review Discharge

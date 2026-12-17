@@ -91,7 +91,7 @@ const FAQSection = () => {
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
             Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
               Questions
             </span>
           </h2>
@@ -102,7 +102,7 @@ const FAQSection = () => {
             supports everyday healthcare workflows.
           </p>
 
-          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-linear-to-r from-teal-500 to-cyan-400" />
         </motion.div>
 
         {/* FAQ Layout */}
@@ -116,7 +116,7 @@ const FAQSection = () => {
             transition={{ duration: 0.7 }}
             className="lg:col-span-4"
           >
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-teal-950 to-teal-800 p-8 text-white shadow-xl md:p-9">
+            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-slate-950 via-teal-950 to-teal-800 p-8 text-white shadow-xl md:p-9">
 
               <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400/10 blur-2xl" />
 

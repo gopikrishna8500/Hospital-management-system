@@ -154,7 +154,7 @@ const DepartmentsServicesSection = () => {
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             Explore Our{" "}
-            <span className="bg-gradient-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
               Departments
             </span>{" "}
             & Services
@@ -166,7 +166,7 @@ const DepartmentsServicesSection = () => {
             a more organized and connected patient experience.
           </p>
 
-          <div className="mx-auto mt-8 h-1 w-24 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+          <div className="mx-auto mt-8 h-1 w-24 rounded-full bg-linear-to-r from-teal-500 to-cyan-400" />
         </motion.div>
 
         {/* Department Cards */}
@@ -211,7 +211,7 @@ const DepartmentsServicesSection = () => {
                   />
 
                   {/* Image Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
 
                   {/* Category Badge */}
                   <div className="absolute left-5 top-5">
@@ -238,7 +238,7 @@ const DepartmentsServicesSection = () => {
                     {dept.name}
                   </h3>
 
-                  <p className="mt-3 min-h-[72px] text-sm leading-7 text-slate-500">
+                  <p className="mt-3 min-h-18 text-sm leading-7 text-slate-500">
                     {dept.description}
                   </p>
 
@@ -268,7 +268,7 @@ const DepartmentsServicesSection = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-5 flex min-h-[105px] items-center border-t border-slate-100 pt-5">
+                    <div className="mt-5 flex min-h-26.25 items-center border-t border-slate-100 pt-5">
                       <div className="rounded-xl bg-teal-50 px-4 py-3">
                         <p className="text-sm font-medium text-teal-800">
                           Explore our hospital services
@@ -301,7 +301,7 @@ const DepartmentsServicesSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mt-16 overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-teal-900 to-teal-700 p-8 shadow-xl md:p-12"
+          className="mt-16 overflow-hidden rounded-3xl bg-linear-to-r from-slate-900 via-teal-900 to-teal-700 p-8 shadow-xl md:p-12"
         >
           <div className="flex flex-col items-center justify-between gap-8 text-center md:flex-row md:text-left">
 

@@ -123,7 +123,7 @@ const FeaturesSection = () => {
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             Core Features of{" "}
-            <span className="bg-gradient-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
               MediTrack
             </span>
           </h2>
@@ -134,7 +134,7 @@ const FeaturesSection = () => {
             appointments, billing, and essential healthcare workflows.
           </p>
 
-          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-linear-to-r from-teal-500 to-cyan-400" />
         </motion.div>
 
         {/* Features Grid */}
@@ -164,7 +164,7 @@ const FeaturesSection = () => {
                   {/* Card Header */}
                   <div className="mb-7 flex items-center justify-between">
 
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 text-teal-700 shadow-sm transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-teal-50 to-cyan-50 text-teal-700 shadow-sm transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
                       <Icon size={30} strokeWidth={1.8} />
                     </div>
 
@@ -185,7 +185,7 @@ const FeaturesSection = () => {
                   </h3>
 
                   {/* Description */}
-                  <p className="mt-4 min-h-[100px] text-sm leading-7 text-slate-500">
+                  <p className="mt-4 min-h-25 text-sm leading-7 text-slate-500">
                     {feature.description}
                   </p>
 
@@ -214,7 +214,7 @@ const FeaturesSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mt-16 rounded-3xl border border-teal-100 bg-gradient-to-r from-teal-50 via-white to-cyan-50 p-8 md:p-10"
+          className="mt-16 rounded-3xl border border-teal-100 bg-linear-to-r from-teal-50 via-white to-cyan-50 p-8 md:p-10"
         >
           <div className="flex flex-col items-center justify-between gap-7 text-center md:flex-row md:text-left">
 

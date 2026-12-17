@@ -110,7 +110,7 @@ const InsurancePage = () => {
           HERO SECTION
       ===================================================== */}
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#073B42] via-[#075B61] to-[#0D8580] text-white">
+      <section className="relative overflow-hidden bg-linear-to-br from-[#073B42] via-[#075B61] to-[#0D8580] text-white">
 
         <div className="absolute inset-0 opacity-10">
 
@@ -236,10 +236,10 @@ const InsurancePage = () => {
                 <img
                   src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=85"
                   alt="Healthcare billing and insurance documentation"
-                  className="w-full h-[330px] md:h-[430px] object-cover"
+                  className="w-full h-82.5 md:h-107.5 object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#063C42]/85 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#063C42]/85 via-transparent to-transparent" />
 
 
                 <div className="absolute bottom-0 left-0 right-0 p-7">
@@ -426,7 +426,7 @@ const InsurancePage = () => {
                 <img
                   src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85"
                   alt="Insurance paperwork and financial documentation"
-                  className="w-full h-[350px] md:h-[480px] object-cover"
+                  className="w-full h-87.5 md:h-120 object-cover"
                 />
 
               </div>
@@ -802,7 +802,7 @@ const InsurancePage = () => {
                 <img
                   src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=85"
                   alt="Secure payment and financial transaction"
-                  className="w-full h-[350px] md:h-[450px] object-cover"
+                  className="w-full h-87.5 md:h-112.5 object-cover"
                 />
 
               </div>
@@ -844,7 +844,7 @@ const InsurancePage = () => {
           FINAL CALL TO ACTION
       ===================================================== */}
 
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#073B42] to-teal-700 py-20 px-6">
+      <section className="relative overflow-hidden bg-linear-to-r from-[#073B42] to-teal-700 py-20 px-6">
 
         <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full border border-white/10" />
 

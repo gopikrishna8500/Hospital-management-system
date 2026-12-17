@@ -109,7 +109,7 @@ const HowItWorksSection = () => {
 
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             How{" "}
-            <span className="bg-gradient-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
               MediTrack
             </span>{" "}
             Works
@@ -121,7 +121,7 @@ const HowItWorksSection = () => {
             from patient registration to hospital administration.
           </p>
 
-          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-linear-to-r from-teal-500 to-cyan-400" />
         </motion.div>
 
         {/* Workflow Timeline */}
@@ -134,7 +134,7 @@ const HowItWorksSection = () => {
         >
 
           {/* Vertical Timeline Line */}
-          <div className="absolute bottom-16 left-8 top-16 hidden w-0.5 bg-gradient-to-b from-teal-400 via-cyan-400 to-teal-100 md:left-1/2 md:block md:-translate-x-1/2" />
+          <div className="absolute bottom-16 left-8 top-16 hidden w-0.5 bg-linear-to-b from-teal-400 via-cyan-400 to-teal-100 md:left-1/2 md:block md:-translate-x-1/2" />
 
           <div className="space-y-8 md:space-y-10">
 
@@ -172,7 +172,7 @@ const HowItWorksSection = () => {
                         {/* Card Top */}
                         <div className="mb-6 flex items-center justify-between">
 
-                          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
+                          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
                             <Icon size={30} strokeWidth={1.8} />
                           </div>
 
@@ -235,7 +235,7 @@ const HowItWorksSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mt-20 rounded-3xl bg-gradient-to-r from-slate-950 via-teal-950 to-teal-800 p-8 text-center shadow-xl md:p-12"
+          className="mt-20 rounded-3xl bg-linear-to-r from-slate-950 via-teal-950 to-teal-800 p-8 text-center shadow-xl md:p-12"
         >
 
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-teal-300">
@@ -252,7 +252,7 @@ const HowItWorksSection = () => {
             essential hospital activities.
           </p>
 
-          <div className="mx-auto mt-7 flex h-1 w-24 items-center justify-center rounded-full bg-gradient-to-r from-teal-400 to-cyan-300">
+          <div className="mx-auto mt-7 flex h-1 w-24 items-center justify-center rounded-full bg-linear-to-r from-teal-400 to-cyan-300">
             <ArrowDown size={16} className="hidden" />
           </div>
 

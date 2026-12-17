@@ -79,7 +79,7 @@ const WhyChooseUsSection = () => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-teal-50/40 py-20 md:py-28">
+    <section className="relative overflow-hidden bg-linear-to-b from-white via-slate-50 to-teal-50/40 py-20 md:py-28">
 
       {/* Background Decorations */}
       <div className="absolute -top-20 -left-20 w-80 h-80 bg-teal-100/40 rounded-full blur-3xl" />
@@ -105,7 +105,7 @@ const WhyChooseUsSection = () => {
 
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight mb-6">
             Why Choose{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-cyan-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-teal-600 to-cyan-500">
               MediTrack?
             </span>
           </h2>
@@ -164,7 +164,7 @@ const WhyChooseUsSection = () => {
                 {/* Bottom Indicator */}
                 <div className="flex items-center gap-2">
                   <div
-                    className={`h-1 w-10 rounded-full bg-gradient-to-r ${item.color} group-hover:w-16 transition-all duration-300`}
+                    className={`h-1 w-10 rounded-full bg-linear-to-r ${item.color} group-hover:w-16 transition-all duration-300`}
                   />
 
                   <CheckCircle2
@@ -175,7 +175,7 @@ const WhyChooseUsSection = () => {
 
                 {/* Hover Accent */}
                 <div
-                  className={`absolute bottom-0 left-0 h-1 w-0 bg-gradient-to-r ${item.color} group-hover:w-full transition-all duration-500`}
+                  className={`absolute bottom-0 left-0 h-1 w-0 bg-linear-to-r ${item.color} group-hover:w-full transition-all duration-500`}
                 />
 
               </motion.div>
@@ -191,7 +191,7 @@ const WhyChooseUsSection = () => {
           transition={{ duration: 0.7 }}
           className="mt-16"
         >
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-teal-900 to-cyan-900 p-8 md:p-12">
+          <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 p-8 md:p-12">
 
             {/* Decorative Shapes */}
             <div className="absolute -top-20 -right-10 w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl" />

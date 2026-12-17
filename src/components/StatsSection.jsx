@@ -131,7 +131,7 @@ const StatsSection = () => {
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
             Healthcare Management
 
-            <span className="mt-2 block bg-gradient-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="mt-2 block bg-linear-to-r from-teal-600 to-cyan-500 bg-clip-text text-transparent">
               Made More Organized
             </span>
           </h2>
@@ -142,7 +142,7 @@ const StatsSection = () => {
             management and healthcare administration.
           </p>
 
-          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+          <div className="mx-auto mt-7 h-1 w-24 rounded-full bg-linear-to-r from-teal-500 to-cyan-400" />
 
         </motion.div>
 
@@ -172,7 +172,7 @@ const StatsSection = () => {
                 <div className="relative z-10">
 
                   {/* Icon */}
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-teal-50 to-cyan-50 text-teal-700 transition-all duration-500 group-hover:scale-110 group-hover:from-teal-600 group-hover:to-cyan-600 group-hover:text-white">
                     <Icon size={30} strokeWidth={1.8} />
                   </div>
 
@@ -192,7 +192,7 @@ const StatsSection = () => {
                   </p>
 
                   {/* Bottom Accent */}
-                  <div className="mx-auto mt-6 h-1 w-12 rounded-full bg-gradient-to-r from-teal-500 to-cyan-400 transition-all duration-500 group-hover:w-24" />
+                  <div className="mx-auto mt-6 h-1 w-12 rounded-full bg-linear-to-r from-teal-500 to-cyan-400 transition-all duration-500 group-hover:w-24" />
 
                 </div>
 
@@ -208,7 +208,7 @@ const StatsSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mt-12 flex flex-col items-center justify-center gap-4 rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 via-white to-cyan-50 p-6 text-center sm:flex-row sm:text-left"
+          className="mt-12 flex flex-col items-center justify-center gap-4 rounded-2xl border border-teal-100 bg-linear-to-r from-teal-50 via-white to-cyan-50 p-6 text-center sm:flex-row sm:text-left"
         >
 
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-lg shadow-teal-600/20">

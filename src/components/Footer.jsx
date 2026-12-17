@@ -59,7 +59,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 text-gray-300 overflow-hidden">
+    <footer className="relative bg-linear-to-br from-slate-950 via-teal-950 to-slate-900 text-gray-300 overflow-hidden">
 
       {/* Background Decorations */}
       <div className="absolute top-0 left-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl" />
@@ -80,7 +80,7 @@ const Footer = () => {
           >
             <Link to="/" className="inline-flex items-center gap-3 mb-7 group">
 
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-900/40 group-hover:scale-110 transition-transform duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-900/40 group-hover:scale-110 transition-transform duration-300">
                 <HeartPulse size={27} className="text-white" />
               </div>
 
@@ -130,7 +130,7 @@ const Footer = () => {
               Quick Links
             </h3>
 
-            <div className="w-12 h-1 bg-gradient-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
+            <div className="w-12 h-1 bg-linear-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
 
             <ul className="space-y-4">
               {quickLinks.map((link) => (
@@ -165,7 +165,7 @@ const Footer = () => {
               Our Services
             </h3>
 
-            <div className="w-12 h-1 bg-gradient-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
+            <div className="w-12 h-1 bg-linear-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
 
             <ul className="space-y-4">
               {services.map((service) => (
@@ -195,7 +195,7 @@ const Footer = () => {
               Get In Touch
             </h3>
 
-            <div className="w-12 h-1 bg-gradient-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
+            <div className="w-12 h-1 bg-linear-to-r from-teal-400 to-cyan-400 rounded-full mb-7" />
 
             <div className="space-y-5">
 
@@ -255,7 +255,7 @@ const Footer = () => {
             {/* Contact Button */}
             <Link
               to="/contact-us"
-              className="inline-flex items-center justify-center gap-2 mt-7 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-teal-950/30 hover:shadow-teal-500/20 transition-all duration-300 hover:-translate-y-1"
+              className="inline-flex items-center justify-center gap-2 mt-7 px-6 py-3 rounded-xl bg-linear-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-teal-950/30 hover:shadow-teal-500/20 transition-all duration-300 hover:-translate-y-1"
             >
               Contact Our Team
               <ArrowUpRight size={17} />
