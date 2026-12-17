@@ -1,133 +1,205 @@
+
 import React from "react";
-import { Star, UserRound } from "lucide-react";
+import {
+  Star,
+  UserRound,
+  CalendarDays,
+  ArrowUpRight,
+  BriefcaseMedical,
+  GraduationCap,
+  Clock,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 const DoctorCard = ({ doctor }) => {
   const navigate = useNavigate();
 
-  if (!doctor) {
-    return null;
-  }
+  if (!doctor) return null;
+
+  const isAvailable = doctor.availability === "Available";
+
+  const handleBooking = () => {
+    if (!isAvailable) return;
+
+    navigate("/appointments/form", {
+      state: {
+        doctor: {
+          id: doctor.id,
+          doctor_name: doctor.name,
+          specialization: doctor.specialization,
+          department_name: doctor.department,
+        },
+      },
+    });
+  };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition flex flex-col items-center text-center">
+    <motion.div
+      initial={{ opacity: 0, y: 25 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      whileHover={{ y: -7 }}
+      transition={{ duration: 0.3 }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-teal-900/10"
+    >
+      {/* Top accent */}
+      <div className="h-1.5 w-full bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500" />
 
-      {/* Doctor Photo */}
-      <div className="w-28 h-28 rounded-full bg-gray-100 flex items-center justify-center mb-4 overflow-hidden border-2 border-teal-100">
+      <div className="flex flex-1 flex-col p-6">
+        {/* Profile */}
+        <div className="flex flex-col items-center text-center">
+          <div className="relative mb-4">
+            <div className="h-28 w-28 overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-lg ring-2 ring-teal-100">
+              {doctor.photo ? (
+                <img
+                  src={doctor.photo}
+                  alt={doctor.name || "Doctor"}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  <UserRound size={55} className="text-slate-400" />
+                </div>
+              )}
+            </div>
 
-        {doctor.photo ? (
-          <img
-            src={doctor.photo}
-            alt={doctor.name || "Doctor"}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <UserRound
-            size={70}
-            className="text-gray-400"
-          />
-        )}
+            <span
+              className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-4 border-white ${
+                isAvailable ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+              title={doctor.availability || "Status unknown"}
+            />
+          </div>
 
+          <h3 className="text-xl font-bold tracking-tight text-slate-900">
+            {doctor.name || "Doctor Name Not Available"}
+          </h3>
+
+          <p className="mt-1 text-sm font-semibold text-teal-700">
+            {doctor.specialization || "Specialization Not Available"}
+          </p>
+
+          {doctor.department && (
+            <span className="mt-3 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">
+              {doctor.department}
+            </span>
+          )}
+
+          {/* Rating display */}
+          <div className="mt-3 flex items-center gap-1.5">
+            <div className="flex gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  size={15}
+                  className="fill-amber-400 text-amber-400"
+                />
+              ))}
+            </div>
+            <span className="text-xs text-slate-500">
+              Doctor profile
+            </span>
+          </div>
+        </div>
+
+        {/* Details */}
+        <div className="my-5 space-y-3 rounded-xl bg-slate-50 p-4">
+          {doctor.qualification && (
+            <div className="flex items-start gap-3">
+              <GraduationCap
+                size={17}
+                className="mt-0.5 shrink-0 text-teal-600"
+              />
+              <div>
+                <p className="text-xs text-slate-500">Qualification</p>
+                <p className="text-sm font-medium text-slate-800">
+                  {doctor.qualification}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-start gap-3">
+            <BriefcaseMedical
+              size={17}
+              className="mt-0.5 shrink-0 text-teal-600"
+            />
+            <div>
+              <p className="text-xs text-slate-500">Experience</p>
+              <p className="text-sm font-medium text-slate-800">
+                {doctor.experience || "Not specified"}
+              </p>
+            </div>
+          </div>
+
+          {doctor.workingHours && (
+            <div className="flex items-start gap-3">
+              <Clock
+                size={17}
+                className="mt-0.5 shrink-0 text-teal-600"
+              />
+              <div>
+                <p className="text-xs text-slate-500">Working Hours</p>
+                <p className="text-sm font-medium text-slate-800">
+                  {doctor.workingHours}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Availability */}
+        <div className="mb-5 flex items-center justify-between">
+          <span className="text-sm font-medium text-slate-600">
+            Availability
+          </span>
+
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${
+              isAvailable
+                ? "bg-emerald-100 text-emerald-700"
+                : doctor.availability === "Busy"
+                ? "bg-amber-100 text-amber-700"
+                : doctor.availability === "On Leave"
+                ? "bg-red-100 text-red-700"
+                : "bg-slate-200 text-slate-600"
+            }`}
+          >
+            {doctor.availability || "Not Available"}
+          </span>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-auto grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(`/doctors/${doctor.id}`)}
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-700 transition-all hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700"
+          >
+            View Profile
+            <ArrowUpRight size={16} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleBooking}
+            disabled={!isAvailable}
+            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all ${
+              isAvailable
+                ? "bg-teal-600 text-white shadow-md shadow-teal-600/20 hover:bg-teal-700 hover:shadow-lg"
+                : "cursor-not-allowed bg-slate-200 text-slate-400"
+            }`}
+          >
+            <CalendarDays size={16} />
+            {isAvailable ? "Book Now" : "Unavailable"}
+          </button>
+        </div>
       </div>
-
-      {/* Doctor Name */}
-      <h3 className="text-xl font-bold text-gray-900">
-        {doctor.name || "Doctor Name Not Available"}
-      </h3>
-
-      {/* Specialization */}
-      <p className="text-teal-600 font-semibold mt-2">
-        {doctor.specialization || "Specialization Not Available"}
-      </p>
-
-      {/* Department */}
-      {doctor.department && (
-        <p className="text-gray-600 text-sm mt-1">
-          Department: {doctor.department}
-        </p>
-      )}
-
-      {/* Qualification */}
-      {doctor.qualification && (
-        <p className="text-gray-500 text-sm mt-1">
-          {doctor.qualification}
-        </p>
-      )}
-
-      {/* Experience */}
-      <p className="text-sm text-gray-500 mt-2">
-        Experience:{" "}
-        <span className="font-medium text-gray-700">
-          {doctor.experience || "Not specified"}
-        </span>
-      </p>
-
-      {/* Availability */}
-      <div className="mt-3">
-        <span
-          className={`px-3 py-1 rounded-full text-sm font-medium ${
-            doctor.availability === "Available"
-              ? "bg-green-100 text-green-700"
-              : doctor.availability === "Busy"
-              ? "bg-yellow-100 text-yellow-700"
-              : doctor.availability === "On Leave"
-              ? "bg-red-100 text-red-600"
-              : "bg-gray-100 text-gray-600"
-          }`}
-        >
-          {doctor.availability || "Not Available"}
-        </span>
-      </div>
-
-      {/* Rating */}
-      <div className="flex mt-3 gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            size={18}
-            className="text-yellow-400 fill-yellow-400"
-          />
-        ))}
-      </div>
-
-      {/* Buttons */}
-      <div className="flex mt-5 gap-3 w-full">
-
-        {/* View Profile */}
-        <button
-          onClick={() => navigate(`/doctors/${doctor.id}`)}
-          className="flex-1 bg-teal-600 text-white py-2.5 rounded-md hover:bg-teal-700 transition font-medium"
-        >
-          View Profile
-        </button>
-
-        {/* Book Appointment */}
-        <button
-          onClick={() => {
-            if (doctor.availability !== "Available") {
-              alert(
-                `Dr. ${doctor.name} is currently ${doctor.availability}.`
-              );
-              return;
-            }
-
-            navigate(`/appointments/book/${doctor.id}`);
-          }}
-          disabled={doctor.availability !== "Available"}
-          className={`flex-1 py-2.5 rounded-md transition font-medium border ${
-            doctor.availability === "Available"
-              ? "border-teal-600 text-teal-600 hover:bg-teal-50"
-              : "border-gray-300 text-gray-400 cursor-not-allowed"
-          }`}
-        >
-          {doctor.availability === "Available"
-            ? "Book Appointment"
-            : "Unavailable"}
-        </button>
-
-      </div>
-
-    </div>
+    </motion.div>
   );
 };
 

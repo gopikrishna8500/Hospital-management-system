@@ -32,3 +32,24 @@
 }
 
 
+.department-input {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  padding: 13px 15px;
+  font-size: 14px;
+  color: #334155;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.department-input:focus {
+  border-color: #0d9488;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.1);
+}
+
+.department-input::placeholder {
+  color: #94a3b8;
+}

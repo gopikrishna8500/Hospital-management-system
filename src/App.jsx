@@ -1,14 +1,32 @@
+
 import React from "react";
+
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   useLocation,
+  Link,
 } from "react-router-dom";
+
+// =========================================================
+// GLOBAL COMPONENTS
+// =========================================================
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
+import ScrollToTop from "./ScrollToTop";
+import ScrollToTopButton from "./components/ScrollToTopButton";
+
+import EmergencyBanner from "./components/EmergencyBanner";
+import FloatingEmergency from "./components/FloatingEmergency";
+
+// =========================================================
+// HOMEPAGE COMPONENTS
+// =========================================================
+
+import HeroSection from "./components/HeroSection";
 import FeatureSection from "./components/FeatureSection";
 import CallToActionSection from "./components/CallToActionSection";
 import DepartmentsServicesSection from "./components/DepartmentsServicesSection";
@@ -17,150 +35,282 @@ import TestimonialsSection from "./components/TestimonialsSection";
 import WhyChooseUsSection from "./components/WhyChooseUsSection";
 import HowItWorksSection from "./components/HowItWorksSection";
 import FAQSection from "./components/FAQSection";
-import AppointmentConfirmation from "./pages/AppointmentConfirmation";
 
-import AppointmentForm from "./pages/AppointmentForm";
-import Appointments from "./pages/Appointments";
-
-import ScrollToTop from "./ScrollToTop";
-import ScrollToTopButton from "./components/ScrollToTopButton";
-
-import LoginPage from "./pages/LoginPage";
-import HeroSection from "./components/HeroSection";
-
-import DoctorProfile from "./components/DoctorProfile";
+// =========================================================
+// LAYOUT
+// =========================================================
 
 import DashboardLayout from "./layout/DashboardLayout";
 
-import AdminDashboard from "./pages/AdminDashboard";
-import PatientRegistration from "./pages/PatientRegistration";
-import PatientRecords from "./pages/PatientRecords";
-import MedicalReports from "./pages/MedicalReports";
+// =========================================================
+// AUTHENTICATION
+// =========================================================
 
-import SupportPage from "./pages/services/SupportPage";
+import LoginPage from "./pages/LoginPage";
 
-import Discharge from "./pages/Discharge";
-import DischargeForm from "./components/DischargeForm";
-import DischargeList from "./pages/DischargeList";
-
-import Admission from "./pages/Admission";
-import AdmissionList from "./pages/AdmissionList";
-
-import BedManagement from "./pages/BedManagement";
-import Billing from "./pages/Billing";
-import BillingList from "./pages/BillingList";
+// =========================================================
+// PUBLIC PAGES
+// =========================================================
 
 import AboutUsPage from "./pages/AboutUsPage";
 import Doctors from "./pages/Doctors";
+import DoctorProfile from "./components/DoctorProfile";
 import Departments from "./pages/Departments";
+import DepartmentDetails from "./pages/DepartmentDetails";
+
 import Appointment from "./pages/Appointment";
+import AppointmentForm from "./pages/AppointmentForm";
+import AppointmentConfirmation from "./pages/AppointmentConfirmation";
+import Appointments from "./pages/Appointments";
 
 import ServicesPage from "./pages/ServicesPage";
-import DepartmentDetails from "./pages/DepartmentDetails";
-import ContactUsPage from "./components/ContactUsPage";
+import ContactUsPage from "./pages/ContactUsPage";
+
+// =========================================================
+// SERVICE PAGES
+// =========================================================
 
 import AmbulancePage from "./pages/services/AmbulancePage";
 import PharmacyPage from "./pages/services/PharmacyPage";
 import EmrPage from "./pages/services/EmrPage";
 import LabTestsPage from "./pages/services/LabTestsPage";
 import InsurancePage from "./pages/services/InsurancePage";
+import SupportPage from "./pages/services/SupportPage";
 
-import EmergencyBanner from "./components/EmergencyBanner";
-import FloatingEmergency from "./components/FloatingEmergency";
+// =========================================================
+// DASHBOARD PAGES
+// =========================================================
 
-import DoctorLogin from "./pages/DoctorLogin";
-import StaffLogin from "./pages/StaffLogin";
-
+import AdminDashboard from "./pages/AdminDashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import StaffDashboard from "./pages/StaffDashboard";
+
+import PatientRegistration from "./pages/PatientRegistration";
+import PatientRecords from "./pages/PatientRecords";
+
+import Admission from "./pages/Admission";
+import AdmissionList from "./pages/AdmissionList";
+
+import Discharge from "./pages/Discharge";
+import DischargeForm from "./components/DischargeForm";
+import DischargeList from "./pages/DischargeList";
+
+import MedicalReports from "./pages/MedicalReports";
+
+import BedManagement from "./pages/BedManagement";
+
+import Billing from "./pages/Billing";
+import BillingList from "./pages/BillingList";
 
 import AdminDoctors from "./pages/AdminDoctors";
 import AdminDepartments from "./pages/AdminDepartments";
 
 
-/* =========================================================
-   PRIVACY POLICY
-========================================================= */
+// =========================================================
+// PRIVACY POLICY PAGE
+// =========================================================
 
 const PrivacyPolicyPage = () => {
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">
-        Privacy Policy
-      </h1>
+    <div className="min-h-screen bg-slate-50 px-6 py-16">
 
-      <p className="text-gray-700">
-        This is the Privacy Policy page.
-      </p>
+      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-100 p-8 md:p-12">
+
+        <div className="mb-8">
+
+          <span className="inline-flex items-center px-4 py-2 rounded-full bg-teal-50 text-teal-700 text-sm font-semibold mb-5">
+            MediTrack
+          </span>
+
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            Privacy Policy
+          </h1>
+
+          <p className="text-slate-500 leading-relaxed">
+            Your privacy is important to us. This page will explain
+            how MediTrack collects, uses, stores, and protects
+            information when you use our platform.
+          </p>
+
+        </div>
+
+        <div className="border-t border-slate-100 pt-6">
+
+          <p className="text-slate-600 leading-8">
+            The complete privacy policy will be published here.
+            Please contact the MediTrack team if you have questions
+            about privacy or the handling of your information.
+          </p>
+
+        </div>
+
+      </div>
+
     </div>
   );
 };
 
 
-/* =========================================================
-   MAIN APP CONTENT
-========================================================= */
+// =========================================================
+// UNAUTHORIZED PAGE
+// =========================================================
+
+const UnauthorizedPage = () => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-16">
+
+      <div className="max-w-lg w-full bg-white rounded-3xl shadow-lg border border-slate-100 p-10 text-center">
+
+        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-red-50 flex items-center justify-center">
+
+          <span className="text-4xl font-bold text-red-500">
+            !
+          </span>
+
+        </div>
+
+        <h1 className="text-3xl font-bold text-slate-900 mb-4">
+          Access Denied
+        </h1>
+
+        <p className="text-slate-500 leading-relaxed mb-8">
+          You do not have permission to access this page.
+          Please log in with an authorized account.
+        </p>
+
+        <Link
+          to="/login"
+          className="inline-flex items-center justify-center px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition-all duration-300"
+        >
+          Go to Login
+        </Link>
+
+      </div>
+
+    </div>
+  );
+};
+
+
+// =========================================================
+// PAGE NOT FOUND
+// =========================================================
+
+const NotFoundPage = () => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-16">
+
+      <div className="max-w-lg w-full bg-white rounded-3xl shadow-lg border border-slate-100 p-10 text-center">
+
+        <h1 className="text-7xl font-extrabold text-teal-600 mb-5">
+          404
+        </h1>
+
+        <h2 className="text-2xl font-bold text-slate-900 mb-4">
+          Page Not Found
+        </h2>
+
+        <p className="text-slate-500 leading-relaxed mb-8">
+          Sorry, the page you are looking for does not exist
+          or may have been moved.
+        </p>
+
+        <Link
+          to="/"
+          className="inline-flex items-center justify-center px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition-all duration-300"
+        >
+          Back to Home
+        </Link>
+
+      </div>
+
+    </div>
+  );
+};
+
+
+// =========================================================
+// DASHBOARD ROUTE CONFIGURATION
+// =========================================================
+
+const dashboardRoutes = [
+  "/admin-dashboard",
+  "/doctor-dashboard",
+  "/staff-dashboard",
+
+  // Patient Management
+  "/patient-registration",
+  "/patient-records",
+
+  // Admission Management
+  "/admission",
+  "/admission-list",
+
+  // Discharge Management
+  "/discharge-form",
+  "/discharge-list",
+
+  // Medical Reports
+  "/reports",
+
+  // Appointment Management
+  "/appointments",
+
+  // Bed Management
+  "/beds",
+
+  // Billing Management
+  "/billing",
+  "/billing-list",
+
+  // Doctor and Department Management
+  "/admin-doctors",
+  "/admin-departments",
+];
+
+
+// =========================================================
+// MAIN APP CONTENT
+// =========================================================
 
 function AppContent() {
 
   const location = useLocation();
 
-
-  /* =========================================================
-     DASHBOARD ROUTES
-     
-     These routes should NOT show:
-     - Public Header
-     - Public Footer
-     - Emergency floating button
-  ========================================================= */
-
-  const dashboardRoutes = [
-    "/admin-dashboard",
-    "/doctor-dashboard",
-    "/staff-dashboard",
-    "/patient-registration",
-    "/patient-records",
-    "/reports",
-    "/appointments",
-    "/beds",
-    "/billing",
-    "/billing-list",
-    "/admin-doctors",
-    "/admin-departments",
-  ];
-
-
-  const isDashboard = dashboardRoutes.some((route) =>
-    location.pathname.startsWith(route)
-  );
+  // Identify whether the current page belongs to dashboard.
+  const isDashboard =
+    dashboardRoutes.includes(location.pathname) ||
+    location.pathname.startsWith("/discharge/");
 
 
   return (
     <>
+
       {/* =====================================================
           PUBLIC HEADER
-          
-          Hidden automatically inside dashboards
+
+          Hidden inside dashboard pages.
       ===================================================== */}
 
       {!isDashboard && <Header />}
 
 
       {/* =====================================================
-          ROUTES
+          APPLICATION ROUTES
       ===================================================== */}
 
       <Routes>
 
+
         {/* =====================================================
-            HOME
+            HOMEPAGE
         ===================================================== */}
 
         <Route
           path="/"
           element={
             <>
+
               <EmergencyBanner />
 
               <HeroSection />
@@ -180,37 +330,50 @@ function AppContent() {
               <CallToActionSection />
 
               <FAQSection />
+
             </>
           }
         />
 
 
         {/* =====================================================
-            PUBLIC APPOINTMENT
+            AUTHENTICATION
         ===================================================== */}
-
-        <Route
-          path="/appointments/form"
-          element={<AppointmentForm />}
-        />
-        <Route
-          path="/appointment-confirmation"
-          element={<AppointmentConfirmation />}
-        />
-
-        {/* =====================================================
-            PUBLIC ROUTES
-        ===================================================== */}
-
-        <Route
-          path="/contact-us"
-          element={<ContactUsPage />}
-        />
 
         <Route
           path="/login"
           element={<LoginPage />}
         />
+
+
+        {/* =====================================================
+            PUBLIC APPOINTMENT ROUTES
+        ===================================================== */}
+
+        <Route
+          path="/appointment"
+          element={<Appointment />}
+        />
+
+        <Route
+          path="/appointments/form"
+          element={<AppointmentForm />}
+        />
+
+        <Route
+          path="/appointment-confirmation"
+          element={<AppointmentConfirmation />}
+        />
+
+        <Route
+          path="/appointments/book/:id"
+          element={<Appointment />}
+        />
+
+
+        {/* =====================================================
+            PUBLIC WEBSITE PAGES
+        ===================================================== */}
 
         <Route
           path="/about"
@@ -223,13 +386,8 @@ function AppContent() {
         />
 
         <Route
-          path="/appointments-view"
-          element={<Appointments />}
-        />
-
-        <Route
-          path="/appointments/book/:id"
-          element={<Appointment />}
+          path="/doctors/:id"
+          element={<DoctorProfile />}
         />
 
         <Route
@@ -238,39 +396,29 @@ function AppContent() {
         />
 
         <Route
-          path="/doctors/:id"
-          element={<DoctorProfile />}
-        />
-
-        <Route
-          path="/admission"
-          element={<Admission />}
-        />
-
-        <Route
-          path="/admission-list"
-          element={<AdmissionList />}
-        />
-
-        <Route
-          path="/discharge/:id"
-          element={<Discharge />}
-        />
-
-        <Route
-          path="/discharge-list"
-          element={<DischargeList />}
-        />
-
-        <Route
-          path="/discharge-form"
-          element={<DischargeForm />}
+          path="/departments/:departmentName"
+          element={<DepartmentDetails />}
         />
 
         <Route
           path="/services"
           element={<ServicesPage />}
         />
+
+        <Route
+          path="/contact-us"
+          element={<ContactUsPage />}
+        />
+
+        <Route
+          path="/privacy-policy"
+          element={<PrivacyPolicyPage />}
+        />
+
+
+        {/* =====================================================
+            PUBLIC SERVICE PAGES
+        ===================================================== */}
 
         <Route
           path="/services/ambulance"
@@ -302,57 +450,69 @@ function AppContent() {
           element={<SupportPage />}
         />
 
-        <Route
-          path="/departments/:departmentName"
-          element={<DepartmentDetails />}
-        />
-
-        <Route
-          path="/privacy-policy"
-          element={<PrivacyPolicyPage />}
-        />
-
 
         {/* =====================================================
-            DOCTOR LOGIN
+            PUBLIC APPOINTMENT VIEW
+
+            Kept separate from dashboard appointments.
         ===================================================== */}
 
         <Route
-          path="/doctor-login"
-          element={<DoctorLogin />}
+          path="/appointments-view"
+          element={<Appointments />}
         />
 
 
         {/* =====================================================
-            STAFF LOGIN
-        ===================================================== */}
+            DASHBOARD LAYOUT
 
-        <Route
-          path="/staff-login"
-          element={<StaffLogin />}
-        />
+            All dashboard pages are nested inside this layout.
 
+            DashboardLayout should contain:
+            - Sidebar
+            - Dashboard navigation
+            - Outlet
 
-        {/* =====================================================
-            DOCTOR DASHBOARD
+            This keeps the sidebar visible when navigating
+            between dashboard pages.
         ===================================================== */}
 
         <Route element={<DashboardLayout />}>
-          <Route path="/doctor-dashboard" element={<DoctorDashboard />} />
-          <Route path="/staff-dashboard" element={<StaffDashboard />} />
-        </Route>
 
 
-        {/* =====================================================
-            ADMIN / HOSPITAL MANAGEMENT LAYOUT
-        ===================================================== */}
-
-        <Route element={<DashboardLayout />}>
+          {/* -------------------------------------------------
+              ADMIN DASHBOARD
+          ------------------------------------------------- */}
 
           <Route
             path="/admin-dashboard"
             element={<AdminDashboard />}
           />
+
+
+          {/* -------------------------------------------------
+              DOCTOR DASHBOARD
+          ------------------------------------------------- */}
+
+          <Route
+            path="/doctor-dashboard"
+            element={<DoctorDashboard />}
+          />
+
+
+          {/* -------------------------------------------------
+              STAFF DASHBOARD
+          ------------------------------------------------- */}
+
+          <Route
+            path="/staff-dashboard"
+            element={<StaffDashboard />}
+          />
+
+
+          {/* -------------------------------------------------
+              PATIENT MANAGEMENT
+          ------------------------------------------------- */}
 
           <Route
             path="/patient-registration"
@@ -364,10 +524,55 @@ function AppContent() {
             element={<PatientRecords />}
           />
 
+
+          {/* -------------------------------------------------
+              ADMISSION MANAGEMENT
+          ------------------------------------------------- */}
+
+          <Route
+            path="/admission"
+            element={<Admission />}
+          />
+
+          <Route
+            path="/admission-list"
+            element={<AdmissionList />}
+          />
+
+
+          {/* -------------------------------------------------
+              DISCHARGE MANAGEMENT
+          ------------------------------------------------- */}
+
+          <Route
+            path="/discharge/:id"
+            element={<Discharge />}
+          />
+
+          <Route
+            path="/discharge-form"
+            element={<DischargeForm />}
+          />
+
+          <Route
+            path="/discharge-list"
+            element={<DischargeList />}
+          />
+
+
+          {/* -------------------------------------------------
+              MEDICAL REPORTS
+          ------------------------------------------------- */}
+
           <Route
             path="/reports"
             element={<MedicalReports />}
           />
+
+
+          {/* -------------------------------------------------
+              APPOINTMENT MANAGEMENT
+          ------------------------------------------------- */}
 
           <Route
             path="/appointments"
@@ -375,10 +580,19 @@ function AppContent() {
           />
 
 
+          {/* -------------------------------------------------
+              BED MANAGEMENT
+          ------------------------------------------------- */}
+
           <Route
             path="/beds"
             element={<BedManagement />}
           />
+
+
+          {/* -------------------------------------------------
+              BILLING MANAGEMENT
+          ------------------------------------------------- */}
 
           <Route
             path="/billing"
@@ -390,35 +604,68 @@ function AppContent() {
             element={<BillingList />}
           />
 
+
+          {/* -------------------------------------------------
+              DOCTOR MANAGEMENT
+          ------------------------------------------------- */}
+
           <Route
             path="/admin-doctors"
             element={<AdminDoctors />}
           />
+
+
+          {/* -------------------------------------------------
+              DEPARTMENT MANAGEMENT
+          ------------------------------------------------- */}
 
           <Route
             path="/admin-departments"
             element={<AdminDepartments />}
           />
 
-
         </Route>
+
+
+        {/* =====================================================
+            UNAUTHORIZED PAGE
+        ===================================================== */}
+
+        <Route
+          path="/unauthorized"
+          element={<UnauthorizedPage />}
+        />
+
+
+        {/* =====================================================
+            PAGE NOT FOUND
+
+            Keep this route at the end.
+        ===================================================== */}
+
+        <Route
+          path="*"
+          element={<NotFoundPage />}
+        />
 
       </Routes>
 
 
       {/* =====================================================
-          PUBLIC FOOTER + FLOATING BUTTONS
-          
-          Hidden from dashboard area
+          PUBLIC FOOTER AND FLOATING COMPONENTS
+
+          These components are hidden on dashboard pages.
       ===================================================== */}
 
       {!isDashboard && (
         <>
+
           <FloatingEmergency />
 
           <ScrollToTopButton />
 
           <Footer />
+
         </>
       )}
 
@@ -427,22 +674,24 @@ function AppContent() {
 }
 
 
-/* =========================================================
-   APP
-========================================================= */
+// =========================================================
+// MAIN APP
+// =========================================================
 
 function App() {
 
   return (
+
     <Router>
 
+      {/* Scroll page to top whenever route changes */}
       <ScrollToTop />
 
       <AppContent />
 
     </Router>
+
   );
 }
-
 
 export default App;
