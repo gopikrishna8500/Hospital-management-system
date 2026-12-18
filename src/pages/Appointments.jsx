@@ -17,8 +17,23 @@ import {
   Filter,
   Activity,
   HeartPulse,
+  CheckCircle2,
+  XCircle,
+  Trash2,
+  Check,
+  Ban,
+  ClipboardList,
+  X,
+  ShieldCheck,
+  Loader2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const STATUS_STYLES = {
+  Scheduled: "bg-blue-50 text-blue-700 border-blue-200",
+  Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  Cancelled: "bg-rose-50 text-rose-700 border-rose-200",
+};
 
 const Appointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -26,7 +41,12 @@ const Appointments = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState("all");
+  const [selectedStatus, setSelectedStatus] = useState("all");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [updatingId, setUpdatingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [appointmentToDelete, setAppointmentToDelete] = useState(null);
 
   const fetchAppointments = useCallback(async (isRefresh = false) => {
     try {
@@ -53,6 +73,82 @@ const Appointments = () => {
 
   const today = new Date().toLocaleDateString("en-CA");
 
+  const getStatus = (appointment) =>
+    appointment.status || "Scheduled";
+
+  const showSuccess = (message) => {
+    setSuccess(message);
+    setError("");
+    window.setTimeout(() => setSuccess(""), 3500);
+  };
+
+  const updateStatus = async (appointment, status) => {
+    if (!appointment?.id) return;
+
+    try {
+      setUpdatingId(appointment.id);
+      setError("");
+      setSuccess("");
+
+      const res = await API.patch(
+        `/appointments/${appointment.id}/status`,
+        { status }
+      );
+
+      const updatedAppointment = res.data?.data;
+
+      setAppointments((prev) =>
+        prev.map((item) =>
+          item.id === appointment.id
+            ? { ...item, ...(updatedAppointment || {}), status }
+            : item
+        )
+      );
+
+      showSuccess(
+        status === "Completed"
+          ? "Appointment completed successfully."
+          : status === "Cancelled"
+          ? "Appointment cancelled successfully."
+          : "Appointment status updated."
+      );
+    } catch (err) {
+      console.error("Appointment status update error:", err);
+      setError(
+        err.response?.data?.message ||
+          "Unable to update appointment status. Please try again."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const deleteAppointment = async () => {
+    if (!appointmentToDelete?.id) return;
+
+    try {
+      setDeletingId(appointmentToDelete.id);
+      setError("");
+
+      await API.delete(`/appointments/${appointmentToDelete.id}`);
+
+      setAppointments((prev) =>
+        prev.filter((item) => item.id !== appointmentToDelete.id)
+      );
+
+      setAppointmentToDelete(null);
+      showSuccess("Appointment deleted successfully.");
+    } catch (err) {
+      console.error("Appointment deletion error:", err);
+      setError(
+        err.response?.data?.message ||
+          "Unable to delete appointment. Please try again."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const filteredAppointments = useMemo(() => {
     return appointments.filter((a) => {
       const query = search.toLowerCase().trim();
@@ -65,6 +161,7 @@ const Appointments = () => {
           a.email,
           a.doctor_name,
           a.department,
+          a.id,
         ].some((value) =>
           String(value || "").toLowerCase().includes(query)
         );
@@ -76,21 +173,30 @@ const Appointments = () => {
         (selectedDate === "today" && date === today) ||
         (selectedDate === "upcoming" && date > today);
 
-      return matchesSearch && matchesDate;
+      const matchesStatus =
+        selectedStatus === "all" ||
+        getStatus(a) === selectedStatus;
+
+      return matchesSearch && matchesDate && matchesStatus;
     });
-  }, [appointments, search, selectedDate, today]);
+  }, [appointments, search, selectedDate, selectedStatus, today]);
 
   const todayCount = appointments.filter(
     (a) => String(a.appointment_date || "").slice(0, 10) === today
   ).length;
 
   const upcomingCount = appointments.filter(
-    (a) => String(a.appointment_date || "").slice(0, 10) > today
+    (a) => String(a.appointment_date || "").slice(0, 10) > today &&
+      getStatus(a) === "Scheduled"
   ).length;
 
-  const doctorCount = new Set(
-    appointments.map((a) => a.doctor_name).filter(Boolean)
-  ).size;
+  const completedCount = appointments.filter(
+    (a) => getStatus(a) === "Completed"
+  ).length;
+
+  const cancelledCount = appointments.filter(
+    (a) => getStatus(a) === "Cancelled"
+  ).length;
 
   const formatDate = (value) => {
     if (!value) return "—";
@@ -135,20 +241,86 @@ const Appointments = () => {
     {
       title: "Upcoming Visits",
       value: upcomingCount,
-      subtitle: "Future consultations",
+      subtitle: "Future scheduled visits",
       icon: Clock3,
       color: "bg-purple-50 text-purple-600",
       gradient: "from-purple-500 to-violet-500",
     },
     {
-      title: "Active Doctors",
-      value: doctorCount,
-      subtitle: "Doctors with bookings",
-      icon: Stethoscope,
-      color: "bg-orange-50 text-orange-600",
-      gradient: "from-orange-500 to-amber-500",
+      title: "Completed Visits",
+      value: completedCount,
+      subtitle: "Consultations completed",
+      icon: CheckCircle2,
+      color: "bg-emerald-50 text-emerald-600",
+      gradient: "from-emerald-500 to-green-500",
     },
   ];
+
+  const StatusBadge = ({ status }) => (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${
+        STATUS_STYLES[status] || STATUS_STYLES.Scheduled
+      }`}
+    >
+      {status === "Completed" ? (
+        <CheckCircle2 size={13} />
+      ) : status === "Cancelled" ? (
+        <XCircle size={13} />
+      ) : (
+        <Clock3 size={13} />
+      )}
+      {status}
+    </span>
+  );
+
+  const AppointmentActions = ({ appointment }) => {
+    const status = getStatus(appointment);
+    const busy =
+      updatingId === appointment.id ||
+      deletingId === appointment.id;
+
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {status === "Scheduled" && (
+          <>
+            <button
+              onClick={() => updateStatus(appointment, "Completed")}
+              disabled={busy}
+              title="Mark appointment as completed"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {updatingId === appointment.id ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Check size={14} />
+              )}
+              Complete
+            </button>
+
+            <button
+              onClick={() => updateStatus(appointment, "Cancelled")}
+              disabled={busy}
+              title="Cancel appointment"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Ban size={14} />
+              Cancel
+            </button>
+          </>
+        )}
+
+        <button
+          onClick={() => setAppointmentToDelete(appointment)}
+          disabled={busy}
+          title="Permanently delete appointment"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+        >
+          <Trash2 size={14} />
+          Delete
+        </button>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
@@ -185,8 +357,8 @@ const Appointments = () => {
 
               <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
                 Manage patient consultations, track doctor schedules, and
-                monitor upcoming hospital appointments through one
-                intelligent dashboard.
+                monitor appointment progress through one intelligent
+                hospital dashboard.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
@@ -230,12 +402,56 @@ const Appointments = () => {
                 />
               </div>
 
-              <p className="mt-3 text-xs text-teal-200">
-                Your hospital appointment overview
-              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div>
+                  <p className="text-xl font-bold text-emerald-300">
+                    {completedCount}
+                  </p>
+                  <p className="text-xs text-slate-300">Completed</p>
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-rose-300">
+                    {cancelledCount}
+                  </p>
+                  <p className="text-xs text-slate-300">Cancelled</p>
+                </div>
+              </div>
             </motion.div>
           </div>
         </motion.section>
+
+        {/* NOTIFICATIONS */}
+        <AnimatePresence>
+          {success && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800"
+            >
+              <CheckCircle2 size={19} />
+              <span className="flex-1">{success}</span>
+              <button onClick={() => setSuccess("")}>
+                <X size={17} />
+              </button>
+            </motion.div>
+          )}
+
+          {error && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            >
+              <AlertCircle size={19} />
+              <span className="flex-1">{error}</span>
+              <button onClick={() => setError("")}>
+                <X size={17} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* STATISTICS */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -282,7 +498,7 @@ const Appointments = () => {
           })}
         </div>
 
-        {/* MAIN TABLE */}
+        {/* APPOINTMENT RECORDS */}
         <motion.section
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -291,23 +507,21 @@ const Appointments = () => {
         >
           <div className="border-b border-slate-100 p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-center">
-              <div>
-                <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-teal-50 p-3 text-teal-600">
-                    <CalendarCheck size={21} />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-slate-900">
-                      Appointment Records
-                    </h2>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Patient booking and consultation details
-                    </p>
-                  </div>
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-teal-50 p-3 text-teal-600">
+                  <CalendarCheck size={21} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    Appointment Records
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Patient booking and consultation details
+                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:flex">
                 <div className="relative">
                   <Search
                     size={18}
@@ -329,11 +543,28 @@ const Appointments = () => {
                   <select
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-9 text-sm outline-none transition focus:border-teal-500 sm:w-44"
+                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-9 text-sm outline-none transition focus:border-teal-500 sm:w-40"
                   >
                     <option value="all">All dates</option>
                     <option value="today">Today</option>
                     <option value="upcoming">Upcoming</option>
+                  </select>
+                </div>
+
+                <div className="relative">
+                  <ClipboardList
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-9 text-sm outline-none transition focus:border-teal-500 sm:w-40"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
 
@@ -351,7 +582,7 @@ const Appointments = () => {
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
               <span>
                 Showing{" "}
                 <strong className="text-slate-800">
@@ -364,11 +595,14 @@ const Appointments = () => {
                 appointments
               </span>
 
-              {(search || selectedDate !== "all") && (
+              {(search ||
+                selectedDate !== "all" ||
+                selectedStatus !== "all") && (
                 <button
                   onClick={() => {
                     setSearch("");
                     setSelectedDate("all");
+                    setSelectedStatus("all");
                   }}
                   className="font-semibold text-teal-600 hover:text-teal-800"
                 >
@@ -377,19 +611,6 @@ const Appointments = () => {
               )}
             </div>
           </div>
-
-          {error && (
-            <div className="m-5 flex items-center gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
-              <AlertCircle size={19} />
-              <span className="flex-1">{error}</span>
-              <button
-                onClick={() => fetchAppointments()}
-                className="font-semibold underline"
-              >
-                Retry
-              </button>
-            </div>
-          )}
 
           {loading ? (
             <div className="space-y-4 p-6">
@@ -404,15 +625,16 @@ const Appointments = () => {
             <>
               {/* DESKTOP TABLE */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-262.5 text-left">
+                <table className="w-full min-w-275 text-left">
                   <thead>
                     <tr className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-4">Patient</th>
-                      <th className="px-6 py-4">Contact Details</th>
-                      <th className="px-6 py-4">Doctor</th>
-                      <th className="px-6 py-4">Department</th>
-                      <th className="px-6 py-4">Date</th>
-                      <th className="px-6 py-4">Time</th>
+                      <th className="px-5 py-4">Patient</th>
+                      <th className="px-5 py-4">Contact</th>
+                      <th className="px-5 py-4">Doctor</th>
+                      <th className="px-5 py-4">Department</th>
+                      <th className="px-5 py-4">Date & Time</th>
+                      <th className="px-5 py-4">Status</th>
+                      <th className="px-5 py-4">Actions</th>
                     </tr>
                   </thead>
 
@@ -423,12 +645,13 @@ const Appointments = () => {
                           key={a.id}
                           initial={{ opacity: 0, y: 12 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: Math.min(index * 0.04, 0.3) }}
+                          exit={{ opacity: 0, x: -20 }}
+                          transition={{ delay: Math.min(index * 0.03, 0.25) }}
                           className="transition hover:bg-teal-50/40"
                         >
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                                 <UserRound size={20} />
                               </div>
                               <div>
@@ -442,7 +665,7 @@ const Appointments = () => {
                             </div>
                           </td>
 
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-4">
                             <div className="space-y-2">
                               <p className="flex items-center gap-2 text-sm text-slate-700">
                                 <Phone size={14} className="text-slate-400" />
@@ -455,29 +678,36 @@ const Appointments = () => {
                             </div>
                           </td>
 
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-4">
                             <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
                               <Stethoscope size={16} className="text-teal-600" />
                               {a.doctor_name || "—"}
                             </div>
                           </td>
 
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-4">
                             <span className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
                               <Building2 size={14} />
                               {a.department || "—"}
                             </span>
                           </td>
 
-                          <td className="px-6 py-4 text-sm font-medium text-slate-700">
-                            {formatDate(a.appointment_date)}
+                          <td className="px-5 py-4">
+                            <p className="text-sm font-semibold text-slate-700">
+                              {formatDate(a.appointment_date)}
+                            </p>
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                              <Clock3 size={13} />
+                              {formatTime(a.appointment_time)}
+                            </p>
                           </td>
 
-                          <td className="px-6 py-4">
-                            <span className="inline-flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
-                              <Clock3 size={14} />
-                              {formatTime(a.appointment_time)}
-                            </span>
+                          <td className="px-5 py-4">
+                            <StatusBadge status={getStatus(a)} />
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <AppointmentActions appointment={a} />
                           </td>
                         </motion.tr>
                       ))}
@@ -493,21 +723,25 @@ const Appointments = () => {
                     key={a.id}
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
+                    exit={{ opacity: 0, x: -15 }}
+                    transition={{ delay: index * 0.04 }}
                     className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="rounded-xl bg-teal-50 p-3 text-teal-700">
-                        <UserRound size={20} />
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-xl bg-teal-50 p-3 text-teal-700">
+                          <UserRound size={20} />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-slate-800">
+                            {a.patient_name || "Unknown"}
+                          </h3>
+                          <p className="text-xs text-slate-400">
+                            Appointment #{a.id ?? "—"}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-bold text-slate-800">
-                          {a.patient_name || "Unknown"}
-                        </h3>
-                        <p className="text-xs text-slate-400">
-                          Appointment #{a.id ?? "—"}
-                        </p>
-                      </div>
+                      <StatusBadge status={getStatus(a)} />
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4">
@@ -547,6 +781,13 @@ const Appointments = () => {
                         {a.email || "—"}
                       </p>
                     </div>
+
+                    <div className="mt-4 border-t border-slate-100 pt-4">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Appointment Actions
+                      </p>
+                      <AppointmentActions appointment={a} />
+                    </div>
                   </motion.div>
                 ))}
               </div>
@@ -561,8 +802,10 @@ const Appointments = () => {
                     No appointments found
                   </h3>
                   <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
-                    {search || selectedDate !== "all"
-                      ? "Try changing your search or date filter."
+                    {search ||
+                    selectedDate !== "all" ||
+                    selectedStatus !== "all"
+                      ? "Try changing your search or filters."
                       : "New patient bookings will appear here."}
                   </p>
                 </div>
@@ -579,19 +822,93 @@ const Appointments = () => {
           className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-teal-50/70 p-5"
         >
           <div className="rounded-xl bg-white p-3 text-teal-600 shadow-sm">
-            <Users size={21} />
+            <ShieldCheck size={21} />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-800">
               Better appointment coordination
             </h3>
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              Keep track of patient bookings and consultation schedules
-              with your MediTrack appointment dashboard.
+              Track scheduled, completed and cancelled consultations while
+              maintaining a clear record of patient bookings.
             </p>
           </div>
         </motion.div>
       </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {appointmentToDelete && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !deletingId) {
+                setAppointmentToDelete(null);
+              }
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.2 }}
+              className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+            >
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <Trash2 size={26} />
+              </div>
+
+              <div className="mt-5 text-center">
+                <h3 className="text-xl font-bold text-slate-900">
+                  Delete Appointment?
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Are you sure you want to permanently delete the appointment
+                  for{" "}
+                  <strong className="text-slate-800">
+                    {appointmentToDelete.patient_name || "this patient"}
+                  </strong>
+                  ?
+                </p>
+                <p className="mt-2 text-xs text-rose-600">
+                  This action cannot be undone.
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+                <button
+                  onClick={() => setAppointmentToDelete(null)}
+                  disabled={Boolean(deletingId)}
+                  className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Keep Appointment
+                </button>
+
+                <button
+                  onClick={deleteAppointment}
+                  disabled={Boolean(deletingId)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {deletingId ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 size={17} />
+                      Delete Permanently
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

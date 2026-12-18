@@ -422,29 +422,28 @@ const DashboardLayout = () => {
           </button>
         </div>
 
-        {/* USER CARD */}
+       {/* USER CARD */}
 
-        <div className="mb-7 rounded-2xl border border-teal-700/60 bg-teal-900/60 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 font-bold text-white">
-              {initials}
-            </div>
+<div className="mb-7 rounded-2xl border border-teal-700/60 bg-teal-900/60 p-4">
+  <div className="flex items-center gap-3">
+    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700 font-bold text-white">
+      <ShieldCheck size={23} />
+    </div>
 
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-teal-300">
-                Logged in as
-              </p>
-              <p className="mt-1 truncate text-sm font-bold text-white">
-                {userName}
-              </p>
-              <p className="text-xs capitalize text-teal-300">
-                {displayRole}
-              </p>
-            </div>
+    <div className="min-w-0 flex-1">
+      <p className="text-xs font-medium text-teal-300">
+        Logged in as
+      </p>
 
-            <ShieldCheck size={20} className="shrink-0 text-teal-300" />
-          </div>
-        </div>
+      <p className="mt-1 text-base font-bold capitalize text-white">
+        {displayRole}
+      </p>
+    </div>
+
+    <ShieldCheck size={20} className="shrink-0 text-teal-300" />
+  </div>
+</div>
+
 
         {/* NAVIGATION */}
 
