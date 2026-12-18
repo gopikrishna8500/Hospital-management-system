@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import hospitalmanagementsystemLogo from "../assets/hospitalmanagementsystemLogo.jpg";
+
 import {
   Phone,
   Mail,
@@ -8,7 +9,9 @@ import {
   Menu,
   X,
   CalendarDays,
+  LayoutDashboard,
 } from "lucide-react";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -20,19 +23,42 @@ const Header = () => {
   const [mobileDeptOpen, setMobileDeptOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
+  const [isScrolled, setIsScrolled] = useState(false);
+
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isLoggedIn = Boolean(localStorage.getItem("token"));
+  // GET LOGGED-IN USER
+  const getStoredUser = () => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "{}");
+    } catch (error) {
+      console.error("Unable to read user information:", error);
+      return {};
+    }
+  };
 
-  const [isScrolled, setIsScrolled] = useState(false);
+  const user = getStoredUser();
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
+  const role = (
+    localStorage.getItem("role") ||
+    user?.role ||
+    ""
+  ).toLowerCase();
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const isLoggedIn = Boolean(
+    localStorage.getItem("token") ||
+    localStorage.getItem("auth")
+  );
+
+  // ROLE-BASED DASHBOARD ROUTES
+  const dashboardRoutes = {
+    admin: "/admin-dashboard",
+    doctor: "/doctor-dashboard",
+    staff: "/staff-dashboard",
+  };
+
+  const dashboardPath = dashboardRoutes[role];
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
@@ -40,6 +66,25 @@ const Header = () => {
     setMobileServicesOpen(false);
   };
 
+  // SCROLL EFFECT
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  // CLOSE MOBILE MENU WHEN ROUTE CHANGES
+  useEffect(() => {
+    closeMobileMenu();
+  }, [location.pathname]);
+
+  // DEPARTMENTS
   const departments = [
     "General Medicine",
     "Cardiology",
@@ -58,22 +103,34 @@ const Header = () => {
   const navLinkClass = (path) =>
     location.pathname === path
       ? "text-teal-600"
-      : "text-gray-700 hover:text-teal-600 transition-colors";
+      : "text-gray-700 transition-colors hover:text-teal-600";
 
+  // LOGOUT
   const handleLogout = () => {
+    localStorage.removeItem("auth");
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("role");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userName");
 
     closeMobileMenu();
-    navigate("/");
-    window.location.reload();
+
+    navigate("/", { replace: true });
+  };
+
+  // OPEN DASHBOARD
+  const handleDashboard = () => {
+    if (dashboardPath) {
+      closeMobileMenu();
+      navigate(dashboardPath);
+    }
   };
 
   return (
     <>
       {/* TOP BAR */}
-      <div className="hidden lg:flex justify-between items-center bg-teal-950 text-gray-200 text-sm px-10 py-2">
+      <div className="hidden items-center justify-between bg-teal-950 px-10 py-2 text-sm text-gray-200 lg:flex">
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
             <Phone size={16} />
@@ -100,7 +157,7 @@ const Header = () => {
         }`}
       >
         <div className="container mx-auto px-6">
-          <div className="flex items-center justify-between h-20">
+          <div className="flex h-20 items-center justify-between">
 
             {/* LOGO */}
             <Link to="/" onClick={closeMobileMenu}>
@@ -112,7 +169,8 @@ const Header = () => {
             </Link>
 
             {/* DESKTOP NAVIGATION */}
-            <nav className="hidden lg:flex items-center space-x-7 font-semibold">
+            <nav className="hidden items-center space-x-7 font-semibold lg:flex">
+
               <Link to="/" className={navLinkClass("/")}>
                 Home
               </Link>
@@ -136,6 +194,7 @@ const Header = () => {
                   className="flex items-center gap-1 hover:text-teal-600"
                 >
                   Departments
+
                   <ChevronDown
                     size={16}
                     className={`transition-transform ${
@@ -180,6 +239,7 @@ const Header = () => {
                   className="flex items-center gap-1 hover:text-teal-600"
                 >
                   Services
+
                   <ChevronDown
                     size={16}
                     className={`transition-transform ${
@@ -199,18 +259,23 @@ const Header = () => {
                       <Link to="/services/ambulance" className="block px-5 py-3 hover:bg-teal-50">
                         Emergency Ambulance
                       </Link>
+
                       <Link to="/services/pharmacy" className="block px-5 py-3 hover:bg-teal-50">
                         Pharmacy & Medicine Supply
                       </Link>
+
                       <Link to="/services/emr" className="block px-5 py-3 hover:bg-teal-50">
                         Digital Medical Records
                       </Link>
+
                       <Link to="/services/lab-tests" className="block px-5 py-3 hover:bg-teal-50">
                         Lab Test & Reports
                       </Link>
+
                       <Link to="/services/insurance" className="block px-5 py-3 hover:bg-teal-50">
                         Insurance & Billing
                       </Link>
+
                       <Link to="/services/support" className="block px-5 py-3 hover:bg-teal-50">
                         24/7 Patient Support
                       </Link>
@@ -239,10 +304,24 @@ const Header = () => {
             </nav>
 
             {/* DESKTOP ACTION BUTTONS */}
-            <div className="hidden lg:flex items-center space-x-3">
+            <div className="hidden items-center space-x-3 lg:flex">
+
+              {/* ROLE-BASED DASHBOARD BUTTON */}
+              {isLoggedIn && dashboardPath && (
+                <button
+                  type="button"
+                  onClick={handleDashboard}
+                  className="inline-flex items-center gap-2 rounded-lg border border-teal-600 bg-white px-4 py-3 font-bold text-teal-700 transition duration-300 hover:bg-teal-50"
+                >
+                  <LayoutDashboard size={18} />
+                  Dashboard
+                </button>
+              )}
+
+              {/* BOOK APPOINTMENT */}
               <Link
                 to="/appointment"
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-teal-700 px-5 py-3 font-bold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-5 py-3 font-bold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-lg"
               >
                 <CalendarDays size={18} />
                 Book Appointment
@@ -272,9 +351,18 @@ const Header = () => {
               className="absolute left-0 top-full z-50 max-h-[80vh] w-full overflow-y-auto border-t border-slate-100 bg-white px-6 py-6 shadow-xl lg:hidden"
             >
               <nav className="flex flex-col space-y-4 font-semibold text-gray-800">
-                <Link to="/" onClick={closeMobileMenu}>Home</Link>
-                <Link to="/about" onClick={closeMobileMenu}>About Us</Link>
-                <Link to="/doctors" onClick={closeMobileMenu}>Doctors</Link>
+
+                <Link to="/" onClick={closeMobileMenu}>
+                  Home
+                </Link>
+
+                <Link to="/about" onClick={closeMobileMenu}>
+                  About Us
+                </Link>
+
+                <Link to="/doctors" onClick={closeMobileMenu}>
+                  Doctors
+                </Link>
 
                 {/* MOBILE DEPARTMENTS */}
                 <button
@@ -283,7 +371,11 @@ const Header = () => {
                   className="flex items-center justify-between"
                 >
                   Departments
-                  <ChevronDown size={17} className={mobileDeptOpen ? "rotate-180" : ""} />
+
+                  <ChevronDown
+                    size={17}
+                    className={mobileDeptOpen ? "rotate-180" : ""}
+                  />
                 </button>
 
                 <AnimatePresence>
@@ -314,7 +406,11 @@ const Header = () => {
                   className="flex items-center justify-between"
                 >
                   Services
-                  <ChevronDown size={17} className={mobileServicesOpen ? "rotate-180" : ""} />
+
+                  <ChevronDown
+                    size={17}
+                    className={mobileServicesOpen ? "rotate-180" : ""}
+                  />
                 </button>
 
                 <AnimatePresence>
@@ -325,20 +421,53 @@ const Header = () => {
                       exit={{ opacity: 0, height: 0 }}
                       className="flex flex-col space-y-3 overflow-hidden pl-4 text-gray-600"
                     >
-                      <Link to="/services/ambulance" onClick={closeMobileMenu}>Emergency Ambulance</Link>
-                      <Link to="/services/pharmacy" onClick={closeMobileMenu}>Pharmacy & Medicine Supply</Link>
-                      <Link to="/services/emr" onClick={closeMobileMenu}>Digital Medical Records</Link>
-                      <Link to="/services/lab-tests" onClick={closeMobileMenu}>Lab Test & Reports</Link>
-                      <Link to="/services/insurance" onClick={closeMobileMenu}>Insurance & Billing</Link>
-                      <Link to="/services/support" onClick={closeMobileMenu}>24/7 Patient Support</Link>
+                      <Link to="/services/ambulance" onClick={closeMobileMenu}>
+                        Emergency Ambulance
+                      </Link>
+
+                      <Link to="/services/pharmacy" onClick={closeMobileMenu}>
+                        Pharmacy & Medicine Supply
+                      </Link>
+
+                      <Link to="/services/emr" onClick={closeMobileMenu}>
+                        Digital Medical Records
+                      </Link>
+
+                      <Link to="/services/lab-tests" onClick={closeMobileMenu}>
+                        Lab Test & Reports
+                      </Link>
+
+                      <Link to="/services/insurance" onClick={closeMobileMenu}>
+                        Insurance & Billing
+                      </Link>
+
+                      <Link to="/services/support" onClick={closeMobileMenu}>
+                        24/7 Patient Support
+                      </Link>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
-                <Link to="/contact-us" onClick={closeMobileMenu}>Contact Us</Link>
+                <Link to="/contact-us" onClick={closeMobileMenu}>
+                  Contact Us
+                </Link>
+
+                {/* MOBILE DASHBOARD BUTTON */}
+                {isLoggedIn && dashboardPath && (
+                  <button
+                    type="button"
+                    onClick={handleDashboard}
+                    className="flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-left font-bold text-white transition hover:bg-teal-800"
+                  >
+                    <LayoutDashboard size={19} />
+                    Go to Dashboard
+                  </button>
+                )}
 
                 {!isLoggedIn ? (
-                  <Link to="/login" onClick={closeMobileMenu}>Login</Link>
+                  <Link to="/login" onClick={closeMobileMenu}>
+                    Login
+                  </Link>
                 ) : (
                   <button
                     type="button"
@@ -353,7 +482,7 @@ const Header = () => {
                 <Link
                   to="/appointment"
                   onClick={closeMobileMenu}
-                  className="mt-2 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 py-3 text-center font-bold text-white shadow-md"
+                  className="mt-2 rounded-xl bg-teal-700 py-3 text-center font-bold text-white shadow-md transition hover:bg-teal-800"
                 >
                   <span className="inline-flex items-center gap-2">
                     <CalendarDays size={18} />
