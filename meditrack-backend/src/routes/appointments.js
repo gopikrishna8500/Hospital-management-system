@@ -5,7 +5,10 @@ const router = express.Router();
 const pool = require("../config/db");
 const sendMail = require("../utils/mailer");
 
-// Escape HTML values before inserting them into email content
+// ========================================
+// HELPER: ESCAPE HTML
+// ========================================
+
 const escapeHtml = (value = "") => {
   return String(value).replace(/[&<>"']/g, (char) => {
     const entities = {
@@ -18,6 +21,14 @@ const escapeHtml = (value = "") => {
 
     return entities[char];
   });
+};
+
+// ========================================
+// HELPER: VALIDATE APPOINTMENT ID
+// ========================================
+
+const isValidId = (id) => {
+  return /^\d+$/.test(String(id)) && Number(id) > 0;
 };
 
 // ========================================
@@ -60,7 +71,8 @@ router.post("/", async (req, res) => {
       patient_id = parseInt(patient_id, 10);
     }
 
-    // Save appointment in database
+    // Save appointment
+    // Status defaults to Scheduled in PostgreSQL
     const result = await pool.query(
       `INSERT INTO appointments (
         patient_id,
@@ -93,7 +105,7 @@ router.post("/", async (req, res) => {
     console.log("Appointment ID:", appointment.id);
     console.log("----------------------------------");
 
-    // Prepare safe email values
+    // Safe email values
     const safePatientName = escapeHtml(patient_name);
     const safeDoctorName = escapeHtml(doctor_name);
     const safeDepartment = escapeHtml(department);
@@ -149,7 +161,7 @@ router.post("/", async (req, res) => {
       </div>
     `;
 
-    // Hospital admin notification email
+    // Admin notification email
     const adminEmailHTML = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
         <h2 style="color: #1565c0;">MediTrack Hospital</h2>
@@ -197,8 +209,7 @@ router.post("/", async (req, res) => {
       </div>
     `;
 
-    // Send response immediately after the database insert.
-    // Gmail notifications run separately and do not delay booking confirmation.
+    // Respond immediately after successful database insert
     res.status(201).json({
       success: true,
       message: "Appointment booked successfully",
@@ -209,7 +220,7 @@ router.post("/", async (req, res) => {
       data: appointment,
     });
 
-    // Gmail notifications only — no WhatsApp.
+    // Send emails separately
     setImmediate(async () => {
       const emailTasks = [
         {
@@ -229,12 +240,18 @@ router.post("/", async (req, res) => {
       const results = await Promise.allSettled(
         emailTasks.map(async (task) => {
           if (!task.to) {
-            throw new Error(`${task.name} email recipient is missing`);
+            throw new Error(
+              `${task.name} email recipient is missing`
+            );
           }
 
           console.log(`${task.name} email sending...`);
 
-          await sendMail(task.to, task.subject, task.html);
+          await sendMail(
+            task.to,
+            task.subject,
+            task.html
+          );
 
           console.log(`${task.name} email sent successfully`);
         })
@@ -249,6 +266,7 @@ router.post("/", async (req, res) => {
         }
       });
     });
+
   } catch (error) {
     console.error("APPOINTMENT ERROR:", error);
 
@@ -270,18 +288,125 @@ router.get("/", async (req, res) => {
     const result = await pool.query(
       `SELECT *
        FROM appointments
-       ORDER BY appointment_date DESC`
+       ORDER BY appointment_date DESC, appointment_time DESC`
     );
 
     return res.json({
+      success: true,
       data: result.rows,
     });
+
   } catch (error) {
     console.error("FETCH APPOINTMENTS ERROR:", error.message);
 
     return res.status(500).json({
       success: false,
       message: "Failed to fetch appointments",
+    });
+  }
+});
+
+// ========================================
+// UPDATE APPOINTMENT STATUS
+// ========================================
+
+router.patch("/:id/status", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID",
+      });
+    }
+
+    const allowedStatuses = [
+      "Scheduled",
+      "Completed",
+      "Cancelled",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment status",
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE appointments
+       SET status = $1
+       WHERE id = $2
+       RETURNING *`,
+      [status, Number(id)]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: `Appointment marked as ${status}`,
+      data: result.rows[0],
+    });
+
+  } catch (error) {
+    console.error("UPDATE APPOINTMENT STATUS ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update appointment status",
+    });
+  }
+});
+
+// ========================================
+// DELETE APPOINTMENT
+// ========================================
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid appointment ID",
+      });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM appointments
+       WHERE id = $1
+       RETURNING *`,
+      [Number(id)]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Appointment not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Appointment deleted successfully",
+      data: result.rows[0],
+    });
+
+  } catch (error) {
+    console.error("DELETE APPOINTMENT ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete appointment",
     });
   }
 });

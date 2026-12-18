@@ -386,7 +386,7 @@ const DashboardLayout = () => {
           flex h-screen w-72 flex-col
           overflow-y-auto
           border-r border-teal-800/40
-          bg-gradient-to-b from-teal-950 via-teal-950 to-slate-950
+          bg-linear-to-b from-teal-950 via-teal-950 to-slate-950
           px-5 py-6 text-white shadow-2xl
           transition-transform duration-300 ease-in-out
           md:sticky md:top-0 md:translate-x-0
@@ -398,7 +398,7 @@ const DashboardLayout = () => {
 
         <div className="mb-7 flex items-center justify-between border-b border-teal-800/70 pb-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-teal-400 to-cyan-500 shadow-lg">
               <Hospital size={27} className="text-white" />
             </div>
 
@@ -592,7 +592,7 @@ const DashboardLayout = () => {
 
         <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
 
-          <div className="flex min-h-[76px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-h-19 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
             {/* LEFT SECTION */}
 
@@ -716,7 +716,7 @@ const DashboardLayout = () => {
                   aria-expanded={profileOpen}
                   aria-label="Open user profile menu"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-sm font-bold text-white shadow-sm">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-teal-500 to-cyan-600 text-sm font-bold text-white shadow-sm">
                     {initials}
                   </div>
 
@@ -744,9 +744,9 @@ const DashboardLayout = () => {
                       exit={{ opacity: 0, y: 10, scale: 0.97 }}
                       className="absolute right-0 top-14 z-50 w-[min(280px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
                     >
-                      <div className="border-b border-slate-100 bg-gradient-to-br from-teal-50 to-white p-4">
+                      <div className="border-b border-slate-100 bg-linear-to-br from-teal-50 to-white p-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 font-bold text-white">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-teal-500 to-cyan-600 font-bold text-white">
                             {initials}
                           </div>
 
