@@ -46,7 +46,7 @@ const ScrollToTopButton = () => {
           }}
           aria-label="Scroll to top"
           title="Back to Top"
-          className="group fixed bottom-24 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-xl shadow-teal-900/25 transition-all duration-300 hover:from-teal-500 hover:to-cyan-600 hover:shadow-teal-500/30 sm:bottom-28 sm:right-8 sm:h-14 sm:w-14"
+          className="group fixed bottom-24 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-linear-to-br from-teal-600 to-teal-800 text-white shadow-xl shadow-teal-900/25 transition-all duration-300 hover:from-teal-500 hover:to-cyan-600 hover:shadow-teal-500/30 sm:bottom-28 sm:right-8 sm:h-14 sm:w-14"
         >
           <span className="absolute inset-0 rounded-full bg-teal-400/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
 
