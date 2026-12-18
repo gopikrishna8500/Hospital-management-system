@@ -7,6 +7,7 @@ import {
   Route,
   useLocation,
   Link,
+  Navigate,
 } from "react-router-dom";
 
 // =========================================================
@@ -91,7 +92,6 @@ import PatientRecords from "./pages/PatientRecords";
 import Admission from "./pages/Admission";
 import AdmissionList from "./pages/AdmissionList";
 
-import Discharge from "./pages/Discharge";
 import DischargeForm from "./components/DischargeForm";
 import DischargeList from "./pages/DischargeList";
 
@@ -105,7 +105,6 @@ import BillingList from "./pages/BillingList";
 import AdminDoctors from "./pages/AdminDoctors";
 import AdminDepartments from "./pages/AdminDepartments";
 
-
 // =========================================================
 // PRIVACY POLICY PAGE
 // =========================================================
@@ -113,43 +112,36 @@ import AdminDepartments from "./pages/AdminDepartments";
 const PrivacyPolicyPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 px-6 py-16">
-
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-slate-100 p-8 md:p-12">
+      <div className="mx-auto max-w-4xl rounded-3xl border border-slate-100 bg-white p-8 shadow-sm md:p-12">
 
         <div className="mb-8">
-
-          <span className="inline-flex items-center px-4 py-2 rounded-full bg-teal-50 text-teal-700 text-sm font-semibold mb-5">
+          <span className="mb-5 inline-flex items-center rounded-full bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-700">
             MediTrack
           </span>
 
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+          <h1 className="mb-4 text-3xl font-bold text-slate-900 md:text-4xl">
             Privacy Policy
           </h1>
 
-          <p className="text-slate-500 leading-relaxed">
+          <p className="leading-relaxed text-slate-500">
             Your privacy is important to us. This page will explain
             how MediTrack collects, uses, stores, and protects
             information when you use our platform.
           </p>
-
         </div>
 
         <div className="border-t border-slate-100 pt-6">
-
-          <p className="text-slate-600 leading-8">
+          <p className="leading-8 text-slate-600">
             The complete privacy policy will be published here.
             Please contact the MediTrack team if you have questions
             about privacy or the handling of your information.
           </p>
-
         </div>
 
       </div>
-
     </div>
   );
 };
-
 
 // =========================================================
 // UNAUTHORIZED PAGE
@@ -157,40 +149,35 @@ const PrivacyPolicyPage = () => {
 
 const UnauthorizedPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-16">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-16">
+      <div className="w-full max-w-lg rounded-3xl border border-slate-100 bg-white p-10 text-center shadow-lg">
 
-      <div className="max-w-lg w-full bg-white rounded-3xl shadow-lg border border-slate-100 p-10 text-center">
-
-        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-red-50 flex items-center justify-center">
-
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-50">
           <span className="text-4xl font-bold text-red-500">
             !
           </span>
-
         </div>
 
-        <h1 className="text-3xl font-bold text-slate-900 mb-4">
+        <h1 className="mb-4 text-3xl font-bold text-slate-900">
           Access Denied
         </h1>
 
-        <p className="text-slate-500 leading-relaxed mb-8">
+        <p className="mb-8 leading-relaxed text-slate-500">
           You do not have permission to access this page.
           Please log in with an authorized account.
         </p>
 
         <Link
           to="/login"
-          className="inline-flex items-center justify-center px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition-all duration-300"
+          className="inline-flex items-center justify-center rounded-xl bg-teal-600 px-7 py-3 font-semibold text-white transition-all duration-300 hover:bg-teal-700"
         >
           Go to Login
         </Link>
 
       </div>
-
     </div>
   );
 };
-
 
 // =========================================================
 // PAGE NOT FOUND
@@ -198,36 +185,33 @@ const UnauthorizedPage = () => {
 
 const NotFoundPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6 py-16">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-16">
+      <div className="w-full max-w-lg rounded-3xl border border-slate-100 bg-white p-10 text-center shadow-lg">
 
-      <div className="max-w-lg w-full bg-white rounded-3xl shadow-lg border border-slate-100 p-10 text-center">
-
-        <h1 className="text-7xl font-extrabold text-teal-600 mb-5">
+        <h1 className="mb-5 text-7xl font-extrabold text-teal-600">
           404
         </h1>
 
-        <h2 className="text-2xl font-bold text-slate-900 mb-4">
+        <h2 className="mb-4 text-2xl font-bold text-slate-900">
           Page Not Found
         </h2>
 
-        <p className="text-slate-500 leading-relaxed mb-8">
+        <p className="mb-8 leading-relaxed text-slate-500">
           Sorry, the page you are looking for does not exist
           or may have been moved.
         </p>
 
         <Link
           to="/"
-          className="inline-flex items-center justify-center px-7 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition-all duration-300"
+          className="inline-flex items-center justify-center rounded-xl bg-teal-600 px-7 py-3 font-semibold text-white transition-all duration-300 hover:bg-teal-700"
         >
           Back to Home
         </Link>
 
       </div>
-
     </div>
   );
 };
-
 
 // =========================================================
 // DASHBOARD ROUTE CONFIGURATION
@@ -268,39 +252,33 @@ const dashboardRoutes = [
   "/admin-departments",
 ];
 
-
 // =========================================================
 // MAIN APP CONTENT
 // =========================================================
 
 function AppContent() {
-
   const location = useLocation();
 
-  // Identify whether the current page belongs to dashboard.
+  // Identify dashboard pages.
   const isDashboard =
     dashboardRoutes.includes(location.pathname) ||
     location.pathname.startsWith("/discharge/");
-
 
   return (
     <>
 
       {/* =====================================================
           PUBLIC HEADER
-
           Hidden inside dashboard pages.
       ===================================================== */}
 
       {!isDashboard && <Header />}
-
 
       {/* =====================================================
           APPLICATION ROUTES
       ===================================================== */}
 
       <Routes>
-
 
         {/* =====================================================
             HOMEPAGE
@@ -310,7 +288,6 @@ function AppContent() {
           path="/"
           element={
             <>
-
               <EmergencyBanner />
 
               <HeroSection />
@@ -330,11 +307,9 @@ function AppContent() {
               <CallToActionSection />
 
               <FAQSection />
-
             </>
           }
         />
-
 
         {/* =====================================================
             AUTHENTICATION
@@ -344,7 +319,6 @@ function AppContent() {
           path="/login"
           element={<LoginPage />}
         />
-
 
         {/* =====================================================
             PUBLIC APPOINTMENT ROUTES
@@ -369,7 +343,6 @@ function AppContent() {
           path="/appointments/book/:id"
           element={<Appointment />}
         />
-
 
         {/* =====================================================
             PUBLIC WEBSITE PAGES
@@ -415,7 +388,6 @@ function AppContent() {
           element={<PrivacyPolicyPage />}
         />
 
-
         {/* =====================================================
             PUBLIC SERVICE PAGES
         ===================================================== */}
@@ -450,10 +422,8 @@ function AppContent() {
           element={<SupportPage />}
         />
 
-
         {/* =====================================================
             PUBLIC APPOINTMENT VIEW
-
             Kept separate from dashboard appointments.
         ===================================================== */}
 
@@ -462,23 +432,18 @@ function AppContent() {
           element={<Appointments />}
         />
 
-
         {/* =====================================================
             DASHBOARD LAYOUT
 
-            All dashboard pages are nested inside this layout.
-
-            DashboardLayout should contain:
+            DashboardLayout contains:
             - Sidebar
             - Dashboard navigation
             - Outlet
 
-            This keeps the sidebar visible when navigating
-            between dashboard pages.
+            All dashboard pages are nested here.
         ===================================================== */}
 
         <Route element={<DashboardLayout />}>
-
 
           {/* -------------------------------------------------
               ADMIN DASHBOARD
@@ -489,7 +454,6 @@ function AppContent() {
             element={<AdminDashboard />}
           />
 
-
           {/* -------------------------------------------------
               DOCTOR DASHBOARD
           ------------------------------------------------- */}
@@ -499,7 +463,6 @@ function AppContent() {
             element={<DoctorDashboard />}
           />
 
-
           {/* -------------------------------------------------
               STAFF DASHBOARD
           ------------------------------------------------- */}
@@ -508,7 +471,6 @@ function AppContent() {
             path="/staff-dashboard"
             element={<StaffDashboard />}
           />
-
 
           {/* -------------------------------------------------
               PATIENT MANAGEMENT
@@ -524,7 +486,6 @@ function AppContent() {
             element={<PatientRecords />}
           />
 
-
           {/* -------------------------------------------------
               ADMISSION MANAGEMENT
           ------------------------------------------------- */}
@@ -539,26 +500,30 @@ function AppContent() {
             element={<AdmissionList />}
           />
 
-
           {/* -------------------------------------------------
               DISCHARGE MANAGEMENT
           ------------------------------------------------- */}
 
+          {/* Clicking Discharge from Admission List opens
+              the discharge form for that particular patient. */}
+
           <Route
             path="/discharge/:id"
-            element={<Discharge />}
+            element={<DischargeForm />}
           />
+
+          {/* Direct access to this route redirects to the
+              Admission List because a patient ID is required. */}
 
           <Route
             path="/discharge-form"
-            element={<DischargeForm />}
+            element={<Navigate to="/admission-list" replace />}
           />
 
           <Route
             path="/discharge-list"
             element={<DischargeList />}
           />
-
 
           {/* -------------------------------------------------
               MEDICAL REPORTS
@@ -569,7 +534,6 @@ function AppContent() {
             element={<MedicalReports />}
           />
 
-
           {/* -------------------------------------------------
               APPOINTMENT MANAGEMENT
           ------------------------------------------------- */}
@@ -579,7 +543,6 @@ function AppContent() {
             element={<Appointments />}
           />
 
-
           {/* -------------------------------------------------
               BED MANAGEMENT
           ------------------------------------------------- */}
@@ -588,7 +551,6 @@ function AppContent() {
             path="/beds"
             element={<BedManagement />}
           />
-
 
           {/* -------------------------------------------------
               BILLING MANAGEMENT
@@ -604,7 +566,6 @@ function AppContent() {
             element={<BillingList />}
           />
 
-
           {/* -------------------------------------------------
               DOCTOR MANAGEMENT
           ------------------------------------------------- */}
@@ -613,7 +574,6 @@ function AppContent() {
             path="/admin-doctors"
             element={<AdminDoctors />}
           />
-
 
           {/* -------------------------------------------------
               DEPARTMENT MANAGEMENT
@@ -626,7 +586,6 @@ function AppContent() {
 
         </Route>
 
-
         {/* =====================================================
             UNAUTHORIZED PAGE
         ===================================================== */}
@@ -636,10 +595,8 @@ function AppContent() {
           element={<UnauthorizedPage />}
         />
 
-
         {/* =====================================================
             PAGE NOT FOUND
-
             Keep this route at the end.
         ===================================================== */}
 
@@ -650,22 +607,18 @@ function AppContent() {
 
       </Routes>
 
-
       {/* =====================================================
           PUBLIC FOOTER AND FLOATING COMPONENTS
-
-          These components are hidden on dashboard pages.
+          Hidden on dashboard pages.
       ===================================================== */}
 
       {!isDashboard && (
         <>
-
           <FloatingEmergency />
 
           <ScrollToTopButton />
 
           <Footer />
-
         </>
       )}
 
@@ -673,15 +626,12 @@ function AppContent() {
   );
 }
 
-
 // =========================================================
 // MAIN APP
 // =========================================================
 
 function App() {
-
   return (
-
     <Router>
 
       {/* Scroll page to top whenever route changes */}
@@ -690,7 +640,6 @@ function App() {
       <AppContent />
 
     </Router>
-
   );
 }
 

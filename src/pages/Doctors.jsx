@@ -39,10 +39,10 @@ const Doctors = () => {
       const records = Array.isArray(res.data)
         ? res.data
         : Array.isArray(res.data?.data)
-        ? res.data.data
-        : Array.isArray(res.data?.doctors)
-        ? res.data.doctors
-        : [];
+          ? res.data.data
+          : Array.isArray(res.data?.doctors)
+            ? res.data.doctors
+            : [];
 
       setDoctors(records);
     } catch (err) {
@@ -53,7 +53,7 @@ const Doctors = () => {
 
       setError(
         err.response?.data?.message ||
-          "Unable to load doctors. Please try again."
+        "Unable to load doctors. Please try again."
       );
     } finally {
       setLoading(false);
@@ -239,9 +239,9 @@ const Doctors = () => {
               <div className="relative rounded-4xl overflow-hidden border border-white/20 shadow-2xl">
 
                 <img
-                  src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=90"
-                  alt="Healthcare professional"
-                  className="w-full h-110 object-cover"
+                  src="https://plus.unsplash.com/premium_photo-1681842883882-b5c1c9f37869?auto=format&fit=crop&w=1200&q=90"
+                  alt="A diverse team of doctors and healthcare professionals standing together in a modern hospital"
+                  className="w-full h-110 object-cover object-center"
                 />
 
                 <div className="absolute inset-0 bg-linear-to-t from-[#102d46]/90 via-transparent to-transparent" />
@@ -454,44 +454,30 @@ const Doctors = () => {
                 >
 
                   <DoctorCard
+
                     doctor={{
                       id: doctor.id,
-
                       name: doctor.doctor_name,
+                      specialization: doctor.specialization,
+                      department: doctor.department_name,
+                      availability: doctor.availability,
+                      experience: doctor.experience,
+                      qualification: doctor.qualification,
+                      phone: doctor.phone,
+                      email: doctor.email,
+                      consultationFee: doctor.consultation_fee,
+                      workingDays: doctor.working_days,
+                      workingHours: doctor.working_hours,
 
-                      specialization:
-                        doctor.specialization,
-
-                      department:
-                        doctor.department_name,
-
-                      availability:
-                        doctor.availability,
-
-                      experience:
-                        doctor.experience,
-
-                      qualification:
-                        doctor.qualification,
-
-                      phone:
-                        doctor.phone,
-
-                      email:
-                        doctor.email,
-
-                      consultationFee:
-                        doctor.consultation_fee,
-
-                      workingDays:
-                        doctor.working_days,
-
-                      workingHours:
-                        doctor.working_hours,
-
+                      // Support different backend image field names
                       photo:
-                        doctor.photo,
+                        doctor.photo ||
+                        doctor.photo_url ||
+                        doctor.image_url ||
+                        doctor.profile_photo ||
+                        "",
                     }}
+
                   />
 
                 </motion.div>

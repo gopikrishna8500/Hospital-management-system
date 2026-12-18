@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FileText,
@@ -13,13 +14,20 @@ import {
   Hospital,
   Receipt,
   X,
+  BedDouble,
+  Stethoscope,
+  Building2,
 } from "lucide-react";
 
-const DischargeForm = ({ patientId }) => {
+const DischargeForm = ({ patientId: suppliedPatientId }) => {
+  const { id: routePatientId } = useParams();
+  const navigate = useNavigate();
+
+  const patientId = routePatientId || suppliedPatientId;
+
   const [summary, setSummary] = useState("");
   const [billAmount, setBillAmount] = useState("");
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
 
   const formatCurrency = (amount) => {
@@ -34,11 +42,35 @@ const DischargeForm = ({ patientId }) => {
     });
   };
 
+  // FIND THE ADMITTED PATIENT
+  const getAdmissions = () => {
+    try {
+      const data = JSON.parse(
+        localStorage.getItem("admissions") || "[]"
+      );
+
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error("Unable to read admissions:", error);
+      return [];
+    }
+  };
+
+  const admittedPatient = getAdmissions().find(
+    (patient) => String(patient.id) === String(patientId)
+  );
+
+  // VALIDATION
   const validateForm = () => {
     const newErrors = {};
 
     if (!patientId) {
       newErrors.patientId = "Patient ID is required.";
+    }
+
+    if (!admittedPatient) {
+      newErrors.patientId =
+        "Admission record not found. Please return to the Admission List.";
     }
 
     if (!summary.trim()) {
@@ -49,9 +81,14 @@ const DischargeForm = ({ patientId }) => {
     }
 
     if (billAmount === "") {
-      newErrors.billAmount = "Please enter the final bill amount.";
-    } else if (!Number.isFinite(Number(billAmount)) || Number(billAmount) < 0) {
-      newErrors.billAmount = "Please enter a valid non-negative amount.";
+      newErrors.billAmount =
+        "Please enter the final bill amount.";
+    } else if (
+      !Number.isFinite(Number(billAmount)) ||
+      Number(billAmount) < 0
+    ) {
+      newErrors.billAmount =
+        "Please enter a valid non-negative amount.";
     }
 
     setErrors(newErrors);
@@ -59,6 +96,7 @@ const DischargeForm = ({ patientId }) => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // OPEN CONFIRMATION
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -69,389 +107,499 @@ const DischargeForm = ({ patientId }) => {
     setShowConfirmation(true);
   };
 
+  // SAVE DISCHARGE INFORMATION
   const confirmDischarge = () => {
-    const dischargeInfo = {
-      patientId,
-      summary: summary.trim(),
-      billAmount: Number(billAmount),
-    };
+    try {
+      const admissions = getAdmissions();
 
-    console.log("Discharge Info:", dischargeInfo);
+      const patient = admissions.find(
+        (item) => String(item.id) === String(patientId)
+      );
 
-    setShowConfirmation(false);
-    setIsSubmitted(true);
-  };
+      if (!patient) {
+        setShowConfirmation(false);
+        setErrors((prev) => ({
+          ...prev,
+          patientId: "Patient admission record could not be found.",
+        }));
+        return;
+      }
 
-  const handleReset = () => {
-    setSummary("");
-    setBillAmount("");
-    setErrors({});
-    setIsSubmitted(false);
+      const now = new Date();
+
+      const dischargeInfo = {
+        id: patient.id,
+        patientId: patient.id,
+
+        patientName:
+          patient.patientName ||
+          patient.patient_name ||
+          patient.name ||
+          "Not available",
+
+        roomNumber:
+          patient.roomNumber ||
+          patient.room_number ||
+          patient.bed_number ||
+          "Not assigned",
+
+        doctor:
+          patient.doctor ||
+          patient.doctor_name ||
+          "Not assigned",
+
+        department:
+          patient.department ||
+          patient.department_name ||
+          "Not available",
+
+        summary: summary.trim(),
+        billAmount: Number(billAmount),
+
+        dischargeDate: now.toLocaleDateString("en-IN"),
+        dischargeDateISO: now.toISOString(),
+
+        status: "Discharged",
+      };
+
+      // GET EXISTING DISCHARGE RECORDS
+      let existingDischarges = [];
+
+      try {
+        const storedDischarges = JSON.parse(
+          localStorage.getItem("dischargedPatients") || "[]"
+        );
+
+        existingDischarges = Array.isArray(storedDischarges)
+          ? storedDischarges
+          : [];
+      } catch {
+        existingDischarges = [];
+      }
+
+      // AVOID DUPLICATE DISCHARGE RECORDS
+      const updatedDischarges = [
+        dischargeInfo,
+        ...existingDischarges.filter(
+          (item) =>
+            String(item.id ?? item.patientId) !==
+            String(patientId)
+        ),
+      ];
+
+      // SAVE DISCHARGED PATIENT
+      localStorage.setItem(
+        "dischargedPatients",
+        JSON.stringify(updatedDischarges)
+      );
+
+      // REMOVE PATIENT FROM ACTIVE ADMISSIONS
+      const updatedAdmissions = admissions.filter(
+        (item) => String(item.id) !== String(patientId)
+      );
+
+      localStorage.setItem(
+        "admissions",
+        JSON.stringify(updatedAdmissions)
+      );
+
+      setShowConfirmation(false);
+
+      // OPEN DISCHARGE LIST
+      navigate("/discharge-list", { replace: true });
+    } catch (error) {
+      console.error("Discharge saving error:", error);
+
+      setShowConfirmation(false);
+
+      setErrors((prev) => ({
+        ...prev,
+        save: "Unable to save discharge details. Please try again.",
+      }));
+    }
   };
 
   return (
     <>
-      <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-teal-50/50 py-10 px-4 sm:px-6">
+      <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-teal-50/50 px-4 py-10 sm:px-6">
+        <div className="mx-auto max-w-5xl">
 
-        <div className="max-w-5xl mx-auto">
-
-          {/* Page Heading */}
+          {/* PAGE HEADING */}
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="mb-8"
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-100 flex items-center justify-center">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-100">
                 <Hospital size={25} className="text-teal-700" />
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-teal-600 tracking-wide">
+                <p className="text-sm font-semibold tracking-wide text-teal-600">
                   MEDICAL RECORDS
                 </p>
 
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
+                <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">
                   Patient Discharge
                 </h1>
               </div>
             </div>
 
-            <p className="text-gray-500 max-w-2xl leading-relaxed">
+            <p className="max-w-2xl leading-relaxed text-gray-500">
               Complete the discharge summary and review the final
               billing amount before confirming the patient's discharge.
             </p>
           </motion.div>
 
-          {/* Success State */}
+          {/* ERROR MESSAGE */}
           <AnimatePresence>
-            {isSubmitted && (
+            {(errors.save || errors.patientId) && (
               <motion.div
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 15 }}
-                className="mb-6 bg-green-50 border border-green-200 rounded-2xl p-5 flex items-start gap-4"
+                exit={{ opacity: 0 }}
+                className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
               >
-                <CheckCircle2
-                  size={25}
-                  className="text-green-600 shrink-0 mt-1"
-                />
-
-                <div className="flex-1">
-                  <h3 className="font-bold text-green-800">
-                    Form Submitted Successfully
-                  </h3>
-
-                  <p className="text-sm text-green-700 mt-1">
-                    The discharge information was logged. Connect the
-                    backend discharge API to update the patient's
-                    actual discharge status.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="mt-3 text-sm font-semibold text-green-800 underline underline-offset-4"
-                  >
-                    Enter Another Discharge
-                  </button>
-                </div>
+                <AlertCircle size={20} />
+                {errors.save || errors.patientId}
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Main Form Card */}
-          {!isSubmitted && (
-            <motion.div
-              initial={{ opacity: 0, y: 35 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-              className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-gray-100 overflow-hidden"
-            >
+          {/* MAIN FORM */}
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl shadow-slate-200/60"
+          >
 
-              {/* Card Header */}
-              <div className="relative overflow-hidden bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 px-7 py-8 md:px-10">
+            {/* CARD HEADER */}
+            <div className="relative overflow-hidden bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 px-7 py-8 md:px-10">
+              <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
 
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-400/10 rounded-full blur-3xl" />
-
-                <div className="relative z-10 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 text-cyan-200 text-sm font-semibold mb-3">
-                      <ClipboardCheck size={18} />
-                      Discharge Documentation
-                    </div>
-
-                    <h2 className="text-2xl md:text-3xl font-bold text-white">
-                      Discharge Details
-                    </h2>
-
-                    <p className="text-teal-100 text-sm mt-2">
-                      Complete all required information carefully.
-                    </p>
+              <div className="relative z-10 flex items-center justify-between gap-4">
+                <div>
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-cyan-200">
+                    <ClipboardCheck size={18} />
+                    Discharge Documentation
                   </div>
 
-                  <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white/10 border border-white/20 items-center justify-center">
-                    <FileText size={32} className="text-cyan-200" />
+                  <h2 className="text-2xl font-bold text-white md:text-3xl">
+                    Discharge Details
+                  </h2>
+
+                  <p className="mt-2 text-sm text-teal-100">
+                    Complete all required information carefully.
+                  </p>
+                </div>
+
+                <div className="hidden h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 sm:flex">
+                  <FileText size={32} className="text-cyan-200" />
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 md:p-10">
+
+              {/* PATIENT INFORMATION */}
+              <div className="mb-10">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50">
+                    <UserRound size={21} className="text-teal-600" />
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Patient Information
+                    </h3>
+
+                    <p className="text-sm text-gray-500">
+                      Verify the patient identification.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Patient ID
+                    </label>
+
+                    <input
+                      type="text"
+                      value={patientId || ""}
+                      disabled
+                      className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5 font-semibold text-slate-700 outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Patient Name
+                    </label>
+
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5">
+                      <UserRound size={18} className="text-teal-600" />
+
+                      <span className="font-semibold text-slate-700">
+                        {admittedPatient?.patientName ||
+                          admittedPatient?.patient_name ||
+                          admittedPatient?.name ||
+                          "Not available"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Room / Bed Number
+                    </label>
+
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5">
+                      <BedDouble size={18} className="text-blue-600" />
+
+                      <span className="font-semibold text-slate-700">
+                        {admittedPatient?.roomNumber ||
+                          admittedPatient?.room_number ||
+                          admittedPatient?.bed_number ||
+                          "Not assigned"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Attending Doctor
+                    </label>
+
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5">
+                      <Stethoscope size={18} className="text-teal-600" />
+
+                      <span className="font-semibold text-slate-700">
+                        {admittedPatient?.doctor ||
+                          admittedPatient?.doctor_name ||
+                          "Not assigned"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Department
+                    </label>
+
+                    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-slate-50 px-4 py-3.5">
+                      <Building2 size={18} className="text-violet-600" />
+
+                      <span className="font-semibold text-slate-700">
+                        {admittedPatient?.department ||
+                          admittedPatient?.department_name ||
+                          "Not available"}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Form Content */}
-              <form onSubmit={handleSubmit} className="p-6 md:p-10">
+              <div className="mb-10 border-t border-gray-100" />
 
-                {/* Patient Information */}
-                <div className="mb-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
-                      <UserRound size={21} className="text-teal-600" />
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">
-                        Patient Information
-                      </h3>
-
-                      <p className="text-sm text-gray-500">
-                        Verify the patient identification.
-                      </p>
-                    </div>
+              {/* DISCHARGE SUMMARY */}
+              <div className="mb-10">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50">
+                    <FileText size={21} className="text-blue-600" />
                   </div>
 
-                  <div className="max-w-xl">
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">
-                      Patient ID
-                      <span className="text-red-500 ml-1">*</span>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Discharge Summary
+                    </h3>
+
+                    <p className="text-sm text-gray-500">
+                      Enter the relevant clinical discharge notes.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Summary and Instructions
+                  <span className="ml-1 text-red-500">*</span>
+                </label>
+
+                <textarea
+                  value={summary}
+                  onChange={(e) => {
+                    setSummary(e.target.value);
+
+                    setErrors((prev) => ({
+                      ...prev,
+                      summary: "",
+                      save: "",
+                    }));
+                  }}
+                  rows={7}
+                  maxLength={5000}
+                  placeholder="Enter diagnosis, treatment provided, patient's condition at discharge, medications, follow-up instructions, and other relevant clinical notes..."
+                  className={`w-full resize-y rounded-xl border px-5 py-4 leading-relaxed text-slate-700 outline-none transition focus:ring-4 ${
+                    errors.summary
+                      ? "border-red-400 focus:ring-red-100"
+                      : "border-gray-200 focus:border-teal-500 focus:ring-teal-100"
+                  }`}
+                  required
+                />
+
+                <div className="mt-2 flex items-center justify-between">
+                  {errors.summary ? (
+                    <p className="text-sm text-red-500">
+                      {errors.summary}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-gray-400">
+                      Provide accurate and complete discharge documentation.
+                    </p>
+                  )}
+
+                  <span className="text-xs text-gray-400">
+                    {summary.length}/5000
+                  </span>
+                </div>
+              </div>
+
+              <div className="mb-10 border-t border-gray-100" />
+
+              {/* BILLING DETAILS */}
+              <div className="mb-10">
+                <div className="mb-6 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50">
+                    <Receipt size={21} className="text-emerald-600" />
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Final Billing Details
+                    </h3>
+
+                    <p className="text-sm text-gray-500">
+                      Enter the final amount for the patient's stay.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      Final Bill Amount (INR)
+                      <span className="ml-1 text-red-500">*</span>
                     </label>
 
                     <div className="relative">
-                      <UserRound
+                      <IndianRupee
                         size={19}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                       />
 
                       <input
-                        type="text"
-                        value={patientId ?? ""}
-                        disabled
-                        placeholder="Patient ID unavailable"
-                        className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 bg-slate-50 text-slate-700 font-semibold outline-none cursor-not-allowed"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={billAmount}
+                        onChange={(e) => {
+                          setBillAmount(e.target.value);
+
+                          setErrors((prev) => ({
+                            ...prev,
+                            billAmount: "",
+                            save: "",
+                          }));
+                        }}
+                        placeholder="Enter final bill amount"
+                        className={`w-full rounded-xl border py-3.5 pl-12 pr-4 text-slate-700 outline-none transition focus:ring-4 ${
+                          errors.billAmount
+                            ? "border-red-400 focus:ring-red-100"
+                            : "border-gray-200 focus:border-teal-500 focus:ring-teal-100"
+                        }`}
+                        required
                       />
                     </div>
 
-                    {errors.patientId && (
-                      <p className="text-red-500 text-sm mt-2">
-                        {errors.patientId}
+                    {errors.billAmount && (
+                      <p className="mt-2 text-sm text-red-500">
+                        {errors.billAmount}
                       </p>
                     )}
                   </div>
-                </div>
 
-                <div className="border-t border-gray-100 mb-10" />
+                  <div className="rounded-xl border border-teal-100 bg-linear-to-r from-teal-50 to-cyan-50 p-5">
+                    <p className="mb-2 text-sm text-gray-500">
+                      Amount to be recorded
+                    </p>
 
-                {/* Discharge Summary */}
-                <div className="mb-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                      <FileText size={21} className="text-blue-600" />
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">
-                        Discharge Summary
-                      </h3>
-
-                      <p className="text-sm text-gray-500">
-                        Enter the relevant clinical discharge notes.
-                      </p>
-                    </div>
-                  </div>
-
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">
-                    Summary and Instructions
-                    <span className="text-red-500 ml-1">*</span>
-                  </label>
-
-                  <textarea
-                    value={summary}
-                    onChange={(e) => {
-                      setSummary(e.target.value);
-
-                      if (errors.summary) {
-                        setErrors((prev) => ({
-                          ...prev,
-                          summary: "",
-                        }));
-                      }
-                    }}
-                    rows={7}
-                    maxLength={5000}
-                    placeholder="Enter diagnosis, treatment provided, patient's condition at discharge, medications, follow-up instructions, and other relevant clinical notes..."
-                    className={`w-full px-5 py-4 rounded-xl border ${
-                      errors.summary
-                        ? "border-red-400 focus:ring-red-100"
-                        : "border-gray-200 focus:border-teal-500 focus:ring-teal-100"
-                    } focus:ring-4 outline-none transition resize-y text-slate-700 leading-relaxed`}
-                    required
-                  />
-
-                  <div className="flex justify-between items-center mt-2">
-                    {errors.summary ? (
-                      <p className="text-red-500 text-sm">
-                        {errors.summary}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-gray-400">
-                        Provide accurate and complete discharge documentation.
-                      </p>
-                    )}
-
-                    <span className="text-xs text-gray-400">
-                      {summary.length}/5000
-                    </span>
+                    <p className="text-2xl font-bold text-teal-800">
+                      {formatCurrency(billAmount)}
+                    </p>
                   </div>
                 </div>
+              </div>
 
-                <div className="border-t border-gray-100 mb-10" />
+              {/* IMPORTANT NOTICE */}
+              <div className="mb-8 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <AlertCircle
+                  size={21}
+                  className="mt-0.5 shrink-0 text-amber-600"
+                />
 
-                {/* Billing Details */}
-                <div className="mb-10">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-                      <Receipt size={21} className="text-emerald-600" />
-                    </div>
+                <p className="text-sm leading-relaxed text-amber-800">
+                  Please verify the patient ID, clinical summary,
+                  and final bill amount before confirming. Confirming
+                  will move this patient from the active admission list
+                  to the discharge list in this browser.
+                </p>
+              </div>
 
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-900">
-                        Final Billing Details
-                      </h3>
+              {/* ACTION BUTTONS */}
+              <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => navigate("/admission-list")}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-gray-50 sm:w-auto"
+                >
+                  <ArrowLeft size={18} />
+                  Back to Admissions
+                </button>
 
-                      <p className="text-sm text-gray-500">
-                        Enter the final amount for the patient's stay.
-                      </p>
-                    </div>
-                  </div>
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-linear-to-r from-red-600 to-rose-600 px-8 py-3.5 font-bold text-white shadow-lg shadow-red-200 transition-all duration-300 hover:-translate-y-1 hover:from-red-700 hover:to-rose-700 sm:w-auto"
+                >
+                  <ClipboardCheck size={19} />
+                  Review Discharge
+                </button>
+              </div>
+            </form>
+          </motion.div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
-
-                    <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">
-                        Final Bill Amount (INR)
-                        <span className="text-red-500 ml-1">*</span>
-                      </label>
-
-                      <div className="relative">
-                        <IndianRupee
-                          size={19}
-                          className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                        />
-
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={billAmount}
-                          onChange={(e) => {
-                            setBillAmount(e.target.value);
-
-                            if (errors.billAmount) {
-                              setErrors((prev) => ({
-                                ...prev,
-                                billAmount: "",
-                              }));
-                            }
-                          }}
-                          placeholder="Enter final bill amount"
-                          className={`w-full pl-12 pr-4 py-3.5 rounded-xl border ${
-                            errors.billAmount
-                              ? "border-red-400 focus:ring-red-100"
-                              : "border-gray-200 focus:border-teal-500 focus:ring-teal-100"
-                          } focus:ring-4 outline-none transition text-slate-700`}
-                          required
-                        />
-                      </div>
-
-                      {errors.billAmount && (
-                        <p className="text-red-500 text-sm mt-2">
-                          {errors.billAmount}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="bg-linear-to-r from-teal-50 to-cyan-50 border border-teal-100 rounded-xl p-5">
-                      <p className="text-sm text-gray-500 mb-2">
-                        Amount to be recorded
-                      </p>
-
-                      <p className="text-2xl font-bold text-teal-800">
-                        {formatCurrency(billAmount)}
-                      </p>
-                    </div>
-
-                  </div>
-                </div>
-
-                {/* Important Notice */}
-                <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 border border-amber-200 mb-8">
-                  <AlertCircle
-                    size={21}
-                    className="text-amber-600 shrink-0 mt-0.5"
-                  />
-
-                  <p className="text-sm text-amber-800 leading-relaxed">
-                    Please verify the patient ID, clinical summary,
-                    and final bill amount before confirming. This
-                    form currently logs the information locally in
-                    the browser console; it does not update the
-                    hospital database.
-                  </p>
-                </div>
-
-                {/* Submit Actions */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-
-                  <button
-                    type="button"
-                    onClick={() => navigate(-1)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-gray-200 text-slate-700 font-semibold hover:bg-gray-50 transition"
-                  >
-                    <ArrowLeft size={18} />
-                    Go Back
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-linear-to-r from-red-600 to-rose-600 text-white font-bold shadow-lg shadow-red-200 hover:from-red-700 hover:to-rose-700 hover:-translate-y-1 transition-all duration-300"
-                  >
-                    <ClipboardCheck size={19} />
-                    Review Discharge
-                  </button>
-
-                </div>
-
-              </form>
-            </motion.div>
-          )}
-
-          {/* Security Footer */}
-          <div className="flex items-center justify-center gap-2 mt-7 text-gray-400 text-xs">
+          {/* SECURITY FOOTER */}
+          <div className="mt-7 flex items-center justify-center gap-2 text-xs text-gray-400">
             <ShieldCheck size={16} />
             <span>
               Verify all discharge information before final submission.
             </span>
           </div>
-
         </div>
       </div>
 
-      {/* Confirmation Modal */}
+      {/* CONFIRMATION MODAL */}
       <AnimatePresence>
         {showConfirmation && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
             onClick={() => setShowConfirmation(false)}
           >
             <motion.div
@@ -460,34 +608,46 @@ const DischargeForm = ({ patientId }) => {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-7"
+              className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl"
             >
-              <div className="flex justify-between items-center mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
+              <div className="mb-6 flex items-center justify-between">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50">
                   <AlertCircle size={28} className="text-red-600" />
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setShowConfirmation(false)}
-                  className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
                   aria-label="Close confirmation"
                 >
                   <X size={20} />
                 </button>
               </div>
 
-              <h3 className="text-2xl font-bold text-slate-900 mb-3">
-                Review Discharge Details
+              <h3 className="mb-3 text-2xl font-bold text-slate-900">
+                Confirm Patient Discharge
               </h3>
 
-              <p className="text-gray-500 leading-relaxed mb-6">
-                Are you sure you want to submit the discharge
-                information for patient{" "}
-                <strong className="text-slate-800">{patientId}</strong>?
+              <p className="mb-6 leading-relaxed text-gray-500">
+                Are you sure you want to discharge patient{" "}
+                <strong className="text-slate-800">
+                  {patientId}
+                </strong>
+                ?
               </p>
 
-              <div className="bg-slate-50 rounded-xl p-4 mb-6 space-y-3">
+              <div className="mb-6 space-y-3 rounded-xl bg-slate-50 p-4">
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="text-gray-500">Patient Name</span>
+                  <span className="font-semibold text-slate-800">
+                    {admittedPatient?.patientName ||
+                      admittedPatient?.patient_name ||
+                      admittedPatient?.name ||
+                      "Not available"}
+                  </span>
+                </div>
+
                 <div className="flex justify-between gap-4 text-sm">
                   <span className="text-gray-500">Patient ID</span>
                   <span className="font-semibold text-slate-800">
@@ -503,11 +663,11 @@ const DischargeForm = ({ patientId }) => {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => setShowConfirmation(false)}
-                  className="flex-1 px-5 py-3 rounded-xl border border-gray-200 text-slate-700 font-semibold hover:bg-gray-50 transition"
+                  className="flex-1 rounded-xl border border-gray-200 px-5 py-3 font-semibold text-slate-700 transition hover:bg-gray-50"
                 >
                   Review Again
                 </button>
@@ -515,9 +675,9 @@ const DischargeForm = ({ patientId }) => {
                 <button
                   type="button"
                   onClick={confirmDischarge}
-                  className="flex-1 px-5 py-3 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition"
+                  className="flex-1 rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
                 >
-                  Confirm
+                  Confirm Discharge
                 </button>
               </div>
             </motion.div>

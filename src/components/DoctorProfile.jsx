@@ -23,6 +23,50 @@ import {
 import API from "../api";
 import profileImage from "../assets/profile.png";
 
+// =========================================================
+// IMAGE URL HELPER
+// =========================================================
+
+const getDoctorPhotoUrl = (doctor) => {
+  const photo =
+    doctor?.photo ||
+    doctor?.photo_url ||
+    doctor?.image_url ||
+    doctor?.profile_photo ||
+    "";
+
+  if (!photo) return "";
+
+  // Already an absolute image URL
+  if (/^https?:\/\//i.test(photo)) {
+    return photo;
+  }
+
+  // Base64 or browser-generated image
+  if (/^(data:|blob:)/i.test(photo)) {
+    return photo;
+  }
+
+  try {
+    const baseURL = API.defaults?.baseURL || window.location.origin;
+    const apiURL = new URL(baseURL, window.location.origin);
+
+    // Handle paths such as /uploads/doctor.jpg
+    const normalizedPath = photo.startsWith("/")
+      ? photo
+      : `/${photo}`;
+
+    return new URL(normalizedPath, apiURL.origin).href;
+  } catch (error) {
+    console.error("Unable to resolve doctor photo URL:", error);
+    return photo;
+  }
+};
+
+// =========================================================
+// DOCTOR PROFILE
+// =========================================================
+
 const DoctorProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -30,6 +74,11 @@ const DoctorProfile = () => {
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  // =======================================================
+  // FETCH DOCTOR DETAILS
+  // =======================================================
 
   useEffect(() => {
     let isMounted = true;
@@ -38,19 +87,35 @@ const DoctorProfile = () => {
       try {
         setLoading(true);
         setError("");
+        setDoctor(null);
+        setPhotoFailed(false);
 
         const res = await API.get("/doctors");
 
-        const selectedDoctor = res.data.find(
-          (d) => String(d.id) === String(id)
+        const responseData = res.data;
+
+        // Support different API response formats
+        const doctors = Array.isArray(responseData)
+          ? responseData
+          : Array.isArray(responseData?.data)
+          ? responseData.data
+          : Array.isArray(responseData?.doctors)
+          ? responseData.doctors
+          : [];
+
+        const selectedDoctor = doctors.find(
+          (item) => String(item.id) === String(id)
         );
 
-        if (isMounted) {
-          if (selectedDoctor) {
-            setDoctor(selectedDoctor);
-          } else {
-            setError("We couldn't find the requested doctor profile.");
-          }
+        if (!isMounted) return;
+
+        if (selectedDoctor) {
+          setDoctor(selectedDoctor);
+          setPhotoFailed(false);
+        } else {
+          setError(
+            "We couldn't find the requested doctor profile."
+          );
         }
       } catch (err) {
         console.error("Error loading doctor:", err);
@@ -75,22 +140,29 @@ const DoctorProfile = () => {
     };
   }, [id]);
 
-  // Loading State
+  // =======================================================
+  // LOADING STATE
+  // =======================================================
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-6">
-        <div className="w-16 h-16 rounded-2xl bg-teal-50 flex items-center justify-center mb-5">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-16 h-16 rounded-2xl bg-teal-50 flex items-center justify-center mb-5"
+        >
           <Stethoscope
             size={32}
             className="text-teal-600 animate-pulse"
           />
-        </div>
+        </motion.div>
 
         <h2 className="text-xl font-bold text-slate-800">
           Loading Doctor Profile
         </h2>
 
-        <p className="text-gray-500 text-sm mt-2">
+        <p className="text-gray-500 text-sm mt-2 text-center">
           Please wait while we retrieve the doctor information.
         </p>
 
@@ -101,7 +173,10 @@ const DoctorProfile = () => {
     );
   }
 
-  // Error / Not Found State
+  // =======================================================
+  // ERROR / NOT FOUND STATE
+  // =======================================================
+
   if (error || !doctor) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-6 py-16">
@@ -143,9 +218,30 @@ const DoctorProfile = () => {
     );
   }
 
-  const doctorName = doctor.doctor_name || "Medical Professional";
-  const specialization = doctor.specialization || "Specialist";
-  const availability = doctor.availability || "Not specified";
+  // =======================================================
+  // DOCTOR INFORMATION
+  // =======================================================
+
+  const doctorName =
+    doctor.doctor_name || "Medical Professional";
+
+  const specialization =
+    doctor.specialization ||
+    doctor.department_name ||
+    "Specialist";
+
+  const availability =
+    doctor.availability || "Not specified";
+
+  // Get the actual photo saved in the database
+  const doctorPhoto = getDoctorPhotoUrl(doctor);
+
+  // Show local placeholder if the database photo is missing
+  // or the image URL cannot be loaded.
+  const displayedPhoto =
+    doctorPhoto && !photoFailed
+      ? doctorPhoto
+      : profileImage;
 
   const details = [
     {
@@ -188,10 +284,17 @@ const DoctorProfile = () => {
     availability.toLowerCase().includes("available") &&
     !availability.toLowerCase().includes("not available");
 
+  // =======================================================
+  // MAIN PROFILE UI
+  // =======================================================
+
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 via-white to-teal-50/40">
 
-      {/* Hero Background */}
+      {/* ===================================================
+          HERO SECTION
+      =================================================== */}
+
       <section className="relative overflow-hidden bg-linear-to-r from-slate-950 via-teal-900 to-cyan-900 pt-12 pb-40">
 
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl" />
@@ -231,7 +334,10 @@ const DoctorProfile = () => {
         </div>
       </section>
 
-      {/* Main Profile */}
+      {/* ===================================================
+          MAIN PROFILE
+      =================================================== */}
+
       <section className="relative max-w-7xl mx-auto px-6 -mt-28 pb-20">
 
         <motion.div
@@ -241,27 +347,44 @@ const DoctorProfile = () => {
           className="bg-white rounded-3xl shadow-2xl shadow-slate-200/70 border border-gray-100 overflow-hidden"
         >
 
-          {/* Profile Header */}
+          {/* PROFILE HEADER */}
+
           <div className="p-7 md:p-12">
 
             <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
 
-              {/* Doctor Image */}
+              {/* DOCTOR IMAGE */}
+
               <div className="relative shrink-0">
-                <div className="w-36 h-36 md:w-48 md:h-48 rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-teal-50">
+
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.6 }}
+                  className="w-36 h-36 md:w-48 md:h-48 rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-teal-50"
+                >
                   <img
-                    src={profileImage}
-                    alt={doctorName}
-                    className="w-full h-full object-cover"
+                    src={displayedPhoto}
+                    alt={`${doctorName} - Doctor Profile`}
+                    onError={() => {
+                      if (!photoFailed) {
+                        setPhotoFailed(true);
+                      }
+                    }}
+                    className="w-full h-full object-cover object-center"
                   />
-                </div>
+                </motion.div>
 
                 <div className="absolute -bottom-3 -right-3 w-12 h-12 rounded-2xl bg-teal-600 border-4 border-white flex items-center justify-center shadow-lg">
-                  <ShieldCheck size={23} className="text-white" />
+                  <ShieldCheck
+                    size={23}
+                    className="text-white"
+                  />
                 </div>
               </div>
 
-              {/* Doctor Basic Information */}
+              {/* BASIC INFORMATION */}
+
               <div className="flex-1 text-center md:text-left pt-2">
 
                 <div className="inline-flex items-center gap-2 bg-teal-50 text-teal-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
@@ -288,9 +411,12 @@ const DoctorProfile = () => {
                   >
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        isAvailable ? "bg-green-500" : "bg-amber-500"
+                        isAvailable
+                          ? "bg-green-500"
+                          : "bg-amber-500"
                       }`}
                     />
+
                     {availability}
                   </span>
 
@@ -303,7 +429,8 @@ const DoctorProfile = () => {
 
                 </div>
 
-                {/* Rating Visual */}
+                {/* RATING DISPLAY */}
+
                 <div className="flex items-center justify-center md:justify-start gap-2 mt-6">
                   <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -324,16 +451,21 @@ const DoctorProfile = () => {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="border-t border-gray-100" />
 
-          {/* Doctor Details */}
+          {/* =================================================
+              PROFESSIONAL INFORMATION
+          ================================================= */}
+
           <div className="p-7 md:p-12">
 
             <div className="mb-8">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center">
-                  <UserRound size={21} className="text-teal-600" />
+                  <UserRound
+                    size={21}
+                    className="text-teal-600"
+                  />
                 </div>
 
                 <h3 className="text-2xl font-bold text-slate-900">
@@ -385,7 +517,10 @@ const DoctorProfile = () => {
             </div>
           </div>
 
-          {/* Appointment CTA */}
+          {/* =================================================
+              APPOINTMENT CTA
+          ================================================= */}
+
           <div className="px-7 md:px-12 pb-10 md:pb-12">
 
             <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-slate-900 via-teal-900 to-cyan-900 p-8 md:p-10">
@@ -426,7 +561,10 @@ const DoctorProfile = () => {
 
         </motion.div>
 
-        {/* Contact Information */}
+        {/* ===================================================
+            CONTACT INFORMATION
+        =================================================== */}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
 
           {doctor.phone && (
@@ -435,7 +573,10 @@ const DoctorProfile = () => {
               className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-teal-200 transition"
             >
               <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center">
-                <Phone size={22} className="text-teal-600" />
+                <Phone
+                  size={22}
+                  className="text-teal-600"
+                />
               </div>
 
               <div>
@@ -456,7 +597,10 @@ const DoctorProfile = () => {
               className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-teal-200 transition"
             >
               <div className="w-12 h-12 rounded-xl bg-cyan-50 flex items-center justify-center">
-                <Mail size={22} className="text-cyan-600" />
+                <Mail
+                  size={22}
+                  className="text-cyan-600"
+                />
               </div>
 
               <div className="min-w-0">

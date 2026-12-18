@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import API from "../api";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +8,7 @@ import {
   Search,
   RefreshCw,
   Eye,
+  Trash2,
   FileImage,
   FileCheck,
   ShieldCheck,
@@ -36,6 +36,11 @@ const MedicalReports = () => {
   const [dragActive, setDragActive] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
 
+  // DELETE REPORT STATES
+  const [reportToDelete, setReportToDelete] = useState(null);
+  const [deletingReportId, setDeletingReportId] = useState(null);
+  const [deleteMessage, setDeleteMessage] = useState("");
+
   const fileInputRef = useRef(null);
 
   // LOAD PATIENTS AND REPORTS
@@ -59,7 +64,6 @@ const MedicalReports = () => {
       );
     } catch (err) {
       console.error("PATIENT ERROR:", err);
-
       setPatients([]);
     } finally {
       setLoadingPatients(false);
@@ -163,7 +167,7 @@ const MedicalReports = () => {
     }
   };
 
-  // REMOVE SELECTED FILE
+  // REMOVE SELECTED FILE BEFORE UPLOAD
   const removeFile = () => {
     setFile(null);
 
@@ -234,9 +238,7 @@ const MedicalReports = () => {
   const openReport = (report) => {
     if (!report.file_url) {
       alert("Report URL is not available.");
-
       console.error("Missing file_url:", report);
-
       return;
     }
 
@@ -245,6 +247,47 @@ const MedicalReports = () => {
       "_blank",
       "noopener,noreferrer"
     );
+  };
+
+  // OPEN DELETE CONFIRMATION
+  const confirmDeleteReport = (report) => {
+    setDeleteMessage("");
+    setReportToDelete(report);
+  };
+
+  // DELETE REPORT FROM BACKEND
+  const handleDeleteReport = async () => {
+    if (!reportToDelete?.id) return;
+
+    try {
+      setDeletingReportId(reportToDelete.id);
+      setDeleteMessage("");
+
+      await API.delete(`/reports/${reportToDelete.id}`);
+
+      setReports((currentReports) =>
+        currentReports.filter(
+          (item) => item.id !== reportToDelete.id
+        )
+      );
+
+      setReportToDelete(null);
+      setDeleteMessage(
+        "Medical report deleted successfully."
+      );
+    } catch (err) {
+      console.error(
+        "DELETE REPORT ERROR:",
+        err.response?.data || err
+      );
+
+      setDeleteMessage(
+        err.response?.data?.message ||
+          "Unable to delete this report. Please try again."
+      );
+    } finally {
+      setDeletingReportId(null);
+    }
   };
 
   // FORMAT FILE SIZE
@@ -398,10 +441,10 @@ const MedicalReports = () => {
           </motion.div>
         </div>
       </motion.section>
-
-      {/* SUMMARY CARDS */}
+            {/* SUMMARY CARDS */}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
+        {/* TOTAL REPORTS */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -429,6 +472,7 @@ const MedicalReports = () => {
           </div>
         </motion.div>
 
+        {/* PDF REPORTS */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -456,6 +500,7 @@ const MedicalReports = () => {
           </div>
         </motion.div>
 
+        {/* IMAGE REPORTS */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -628,6 +673,7 @@ const MedicalReports = () => {
                       </p>
                     </div>
 
+                    {/* REMOVE SELECTED FILE */}
                     <button
                       type="button"
                       onClick={removeFile}
@@ -868,8 +914,7 @@ const MedicalReports = () => {
                             </div>
                           </div>
                         </td>
-
-                        <td className="px-6 py-5">
+                                                <td className="px-6 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-500">
                             <Clock3 size={15} />
 
@@ -881,15 +926,32 @@ const MedicalReports = () => {
                           </div>
                         </td>
 
-                        <td className="px-6 py-5 text-center">
-                          <button
-                            type="button"
-                            onClick={() => openReport(report)}
-                            className="inline-flex items-center gap-2 rounded-xl bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-600 hover:text-white"
-                          >
-                            <Eye size={15} />
-                            View Report
-                          </button>
+                        {/* ACTION BUTTONS */}
+                        <td className="px-6 py-5">
+                          <div className="flex flex-wrap items-center justify-center gap-2">
+
+                            {/* VIEW REPORT */}
+                            <button
+                              type="button"
+                              onClick={() => openReport(report)}
+                              className="inline-flex items-center gap-2 rounded-xl bg-teal-50 px-4 py-2.5 text-xs font-bold text-teal-700 transition hover:bg-teal-600 hover:text-white"
+                            >
+                              <Eye size={15} />
+                              View
+                            </button>
+
+                            {/* DELETE REPORT */}
+                            <button
+                              type="button"
+                              onClick={() => confirmDeleteReport(report)}
+                              disabled={deletingReportId === report.id}
+                              className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <Trash2 size={15} />
+                              Delete
+                            </button>
+
+                          </div>
                         </td>
                       </motion.tr>
                     );
@@ -899,6 +961,7 @@ const MedicalReports = () => {
             </div>
           )}
 
+          {/* REPORT COUNT */}
           {!loadingReports && filteredReports.length > 0 && (
             <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-4">
               <p className="text-xs font-medium text-slate-500">
@@ -908,6 +971,87 @@ const MedicalReports = () => {
           )}
         </motion.section>
       </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {reportToDelete && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            onClick={() => {
+              if (deletingReportId === null) {
+                setReportToDelete(null);
+              }
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl"
+            >
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <Trash2 size={30} />
+              </div>
+
+              <h2 className="mt-5 text-center text-xl font-bold text-slate-900">
+                Delete Medical Report?
+              </h2>
+
+              <p className="mt-3 text-center text-sm leading-6 text-slate-500">
+                Are you sure you want to delete{" "}
+                <span className="font-semibold text-slate-800">
+                  {getFilename(reportToDelete)}
+                </span>
+                ? This action cannot be undone.
+              </p>
+
+              <div className="mt-7 flex gap-3">
+                <button
+                  type="button"
+                  disabled={deletingReportId !== null}
+                  onClick={() => setReportToDelete(null)}
+                  className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDeleteReport}
+                  disabled={deletingReportId !== null}
+                  className="flex-1 rounded-xl bg-rose-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {deletingReportId !== null
+                    ? "Deleting..."
+                    : "Yes, Delete"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* DELETE FEEDBACK */}
+      <AnimatePresence>
+        {deleteMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border p-4 text-sm font-medium shadow-lg ${
+              deleteMessage.toLowerCase().includes("successfully")
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                : "border-rose-200 bg-rose-50 text-rose-700"
+            }`}
+          >
+            {deleteMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* FOOTER */}
       <div className="flex flex-wrap items-center justify-center gap-2 py-3 text-xs text-slate-400">
