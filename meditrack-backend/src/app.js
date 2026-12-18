@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -49,6 +50,7 @@ SERVE UPLOADED FILES
 ========================= */
 
 app.use("/uploads", express.static(path.resolve(uploadDir)));
+
 /* =========================
 MULTER CONFIGURATION
 ========================= */
@@ -134,7 +136,7 @@ app.use(
 );
 
 /* =====================================================
-   MEDICAL REPORTS
+MEDICAL REPORTS
 ===================================================== */
 
 /* =========================
@@ -150,21 +152,18 @@ app.post(
 
       const { patientId } = req.params;
 
-      /* Check patient ID */
       if (!patientId) {
         return res.status(400).json({
           message: "Patient ID is required",
         });
       }
 
-      /* Check file */
       if (!req.file) {
         return res.status(400).json({
           message: "No file uploaded",
         });
       }
 
-      /* Save report information */
       const result = await pool.query(
         `
         INSERT INTO reports
@@ -183,7 +182,6 @@ app.post(
         ]
       );
 
-      /* Create browser URL */
       const fileUrl =
         `https://hospital-management-system-3-ne6q.onrender.com/uploads/${encodeURIComponent(
           req.file.filename
@@ -198,15 +196,10 @@ app.post(
       });
 
     } catch (error) {
-      console.error(
-        "REPORT UPLOAD ERROR:",
-        error
-      );
+      console.error("REPORT UPLOAD ERROR:", error);
 
       res.status(500).json({
-        message:
-          error.message ||
-          "Upload failed",
+        message: error.message || "Upload failed",
       });
     }
   }
@@ -237,31 +230,24 @@ app.get(
         [patientId]
       );
 
-      /* Add browser URL */
-      const reports = result.rows.map(
-        (report) => ({
-          ...report,
+      const reports = result.rows.map((report) => ({
+        ...report,
 
-          file_url:
-            `https://hospital-management-system-3-ne6q.onrender.com/uploads/${encodeURIComponent(
-              report.file_name
-            )}`,
-        })
-      );
+        file_url:
+          `https://hospital-management-system-3-ne6q.onrender.com/uploads/${encodeURIComponent(
+            report.file_name
+          )}`,
+      }));
 
       res.json({
         data: reports,
       });
 
     } catch (error) {
-      console.error(
-        "GET PATIENT REPORTS ERROR:",
-        error
-      );
+      console.error("GET PATIENT REPORTS ERROR:", error);
 
       res.status(500).json({
-        message:
-          "Failed to fetch reports",
+        message: "Failed to fetch reports",
       });
     }
   }
@@ -295,31 +281,113 @@ app.get(
         `
       );
 
-      /* Add browser-accessible URL */
-      const reports = result.rows.map(
-        (report) => ({
-          ...report,
+      const reports = result.rows.map((report) => ({
+        ...report,
 
-          file_url:
-            `https://hospital-management-system-3-ne6q.onrender.com/uploads/${encodeURIComponent(
-              report.file_name
-            )}`,
-        })
-      );
+        file_url:
+          `https://hospital-management-system-3-ne6q.onrender.com/uploads/${encodeURIComponent(
+            report.file_name
+          )}`,
+      }));
 
       res.json({
         data: reports,
       });
 
     } catch (error) {
+      console.error("GET ALL REPORTS ERROR:", error);
+
+      res.status(500).json({
+        message: "Failed to fetch medical reports",
+      });
+    }
+  }
+);
+
+/* =====================================================
+DELETE MEDICAL REPORT
+===================================================== */
+
+app.delete(
+  "/api/reports/:id",
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      if (!/^\d+$/.test(id)) {
+        return res.status(400).json({
+          message: "Invalid report ID",
+        });
+      }
+
+      /* Find and delete the database record */
+
+      const result = await pool.query(
+        `
+        DELETE FROM reports
+        WHERE id = $1
+        RETURNING id, file_name
+        `,
+        [id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          message: "Medical report not found",
+        });
+      }
+
+      const deletedReport = result.rows[0];
+
+      /* Safely locate the uploaded file */
+
+      const safeFileName = path.basename(
+        deletedReport.file_name
+      );
+
+      const filePath = path.join(
+        uploadDir,
+        safeFileName
+      );
+
+      /* Delete physical file */
+
+      try {
+        await fs.promises.unlink(filePath);
+
+        console.log(
+          "REPORT FILE DELETED:",
+          safeFileName
+        );
+
+      } catch (fileError) {
+        if (fileError.code !== "ENOENT") {
+          console.error(
+            "REPORT FILE DELETE ERROR:",
+            fileError
+          );
+        }
+      }
+
+      console.log(
+        "MEDICAL REPORT DELETED:",
+        deletedReport.id
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Medical report deleted successfully",
+        deletedId: deletedReport.id,
+      });
+
+    } catch (error) {
       console.error(
-        "GET ALL REPORTS ERROR:",
+        "DELETE MEDICAL REPORT ERROR:",
         error
       );
 
-      res.status(500).json({
-        message:
-          "Failed to fetch medical reports",
+      return res.status(500).json({
+        message: "Failed to delete medical report",
       });
     }
   }
@@ -329,47 +397,32 @@ app.get(
 GLOBAL ERROR HANDLER
 ========================= */
 
-app.use(
-  (err, req, res, next) => {
-    console.error(
-      "GLOBAL ERROR:",
-      err
-    );
+app.use((err, req, res, next) => {
+  console.error("GLOBAL ERROR:", err);
 
-    /* Multer errors */
-    if (err instanceof multer.MulterError) {
-      return res.status(400).json({
-        message: err.message,
-      });
-    }
-
-    /* File type error */
-    if (
-      err.message ===
-      "Only PDF or Image allowed"
-    ) {
-      return res.status(400).json({
-        message: err.message,
-      });
-    }
-
-    /* Other errors */
-    res.status(500).json({
-      message:
-        err.message ||
-        "Server error",
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({
+      message: err.message,
     });
   }
-);
+
+  if (err.message === "Only PDF or Image allowed") {
+    return res.status(400).json({
+      message: err.message,
+    });
+  }
+
+  res.status(500).json({
+    message: err.message || "Server error",
+  });
+});
 
 /* =========================
 HEALTH CHECK
 ========================= */
 
 app.get("/", (req, res) => {
-  res.send(
-    "🚀 MediTrack Backend Running"
-  );
+  res.send("🚀 MediTrack Backend Running");
 });
 
 /* =========================
