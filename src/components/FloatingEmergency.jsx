@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 const FloatingEmergency = () => {
   return (
     <motion.a
-      href="tel:+919876543210"
+      href="tel:+91XXXXXXXXXX"
       aria-label="Call hospital emergency team"
       title="Emergency Call"
       initial={{ opacity: 0, scale: 0.7 }}

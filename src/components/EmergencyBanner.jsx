@@ -63,7 +63,7 @@ const EmergencyBanner = () => {
 
           {/* Call Button */}
           <motion.a
-            href="tel:+919876543210"
+            href="tel:+91XXXXXXXXXX"
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.96 }}
             className="inline-flex w-full items-center justify-center gap-3 rounded-xl bg-white px-7 py-4 text-sm font-bold text-red-700 shadow-xl transition-all duration-300 hover:bg-red-50 sm:w-auto"
@@ -82,7 +82,7 @@ const EmergencyBanner = () => {
             className="w-full sm:w-auto"
           >
             <Link
-              to="/appointments/form"
+              to="/appointment"
               className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-white/40 bg-white/10 px-7 py-4 text-sm font-bold text-white backdrop-blur-md transition-all duration-300 hover:bg-white/20 sm:w-auto"
             >
               <HeartPulse size={19} />

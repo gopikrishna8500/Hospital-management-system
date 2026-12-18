@@ -68,7 +68,7 @@ const CallToActionSection = () => {
             <motion.button
               whileHover={{ scale: 1.05, y: -3 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => navigate("/appointments/form")}
+              onClick={() => navigate("/appointment")}
               className="group inline-flex w-full items-center justify-center gap-3 rounded-xl bg-teal-500 px-8 py-4 text-base font-bold text-white shadow-[0_10px_30px_rgba(20,184,166,0.25)] transition-all duration-300 hover:bg-teal-400 sm:w-auto"
             >
               <CalendarDays size={20} />

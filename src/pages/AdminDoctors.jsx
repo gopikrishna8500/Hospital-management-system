@@ -1,6 +1,14 @@
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import { AnimatePresence, motion } from "framer-motion";
+
 import {
   Activity,
   AlertCircle,
@@ -15,7 +23,6 @@ import {
   ShieldCheck,
   Stethoscope,
   Trash2,
-  UserRound,
   Users,
   X,
   Pencil,
@@ -121,10 +128,10 @@ const AdminDoctors = () => {
   const [departments, setDepartments] = useState([]);
 
   const [form, setForm] = useState(INITIAL_FORM);
-
   const [search, setSearch] = useState("");
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [deletingId, setDeletingId] = useState(null);
@@ -133,14 +140,25 @@ const AdminDoctors = () => {
   const [statusDoctor, setStatusDoctor] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState("Available");
 
-  // Edit mode state
   const [editingDoctor, setEditingDoctor] = useState(null);
-
-  // Image preview state
   const [previewImage, setPreviewImage] = useState("");
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const successTimer = useRef(null);
+
+  // =======================================================
+  // CLEANUP
+  // =======================================================
+
+  useEffect(() => {
+    return () => {
+      if (successTimer.current) {
+        window.clearTimeout(successTimer.current);
+      }
+    };
+  }, []);
 
   // =======================================================
   // LOAD DOCTORS
@@ -185,6 +203,8 @@ const AdminDoctors = () => {
         ? res.data.data
         : Array.isArray(res.data)
         ? res.data
+        : Array.isArray(res.data?.departments)
+        ? res.data.departments
         : [];
 
       setDepartments(data);
@@ -202,16 +222,24 @@ const AdminDoctors = () => {
   // REFRESH DATA
   // =======================================================
 
-  const refreshData = useCallback(async () => {
-    setLoading(true);
+  const refreshData = useCallback(async (manual = false) => {
+    if (manual) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
     setError("");
 
-    await Promise.all([
-      loadDoctors(),
-      loadDepartments(),
-    ]);
-
-    setLoading(false);
+    try {
+      await Promise.all([
+        loadDoctors(),
+        loadDepartments(),
+      ]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, [loadDoctors, loadDepartments]);
 
   useEffect(() => {
@@ -223,9 +251,13 @@ const AdminDoctors = () => {
   // =======================================================
 
   const showSuccess = (message) => {
+    if (successTimer.current) {
+      window.clearTimeout(successTimer.current);
+    }
+
     setSuccess(message);
 
-    window.setTimeout(() => {
+    successTimer.current = window.setTimeout(() => {
       setSuccess("");
     }, 3500);
   };
@@ -292,7 +324,6 @@ const AdminDoctors = () => {
     setError("");
     setSuccess("");
 
-    // Scroll to form
     window.setTimeout(() => {
       document.getElementById("doctor-form")?.scrollIntoView({
         behavior: "smooth",
@@ -502,7 +533,7 @@ const AdminDoctors = () => {
   // =======================================================
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10";
+    "min-h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10";
 
   const labelClass =
     "mb-2 block text-sm font-semibold text-slate-700";
@@ -547,32 +578,30 @@ const AdminDoctors = () => {
   // =======================================================
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8 lg:py-8">
+    <div className="min-h-screen overflow-x-hidden bg-[#f5f8fc] px-3 py-5 text-slate-800 sm:px-5 sm:py-7 lg:px-8 lg:py-8">
 
-      <div className="mx-auto max-w-7xl space-y-8">
+      <div className="mx-auto w-full max-w-7xl space-y-6 sm:space-y-8">
 
-        {/* =================================================
-            HEADER
-        ================================================= */}
+        {/* HEADER */}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl bg-linear-to-r from-slate-950 via-slate-900 to-teal-900 p-6 text-white shadow-xl sm:p-9"
+          className="relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-slate-950 via-slate-900 to-teal-900 p-5 text-white shadow-xl sm:rounded-3xl sm:p-8 lg:p-9"
         >
-          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-10 -top-20 -z-10 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
 
-          <div className="pointer-events-none absolute -bottom-24 right-1/3 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-1/3 -z-10 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
 
           <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
 
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-teal-200">
-                <ShieldCheck size={15} />
+            <div className="min-w-0">
+              <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-teal-200">
+                <ShieldCheck size={15} className="shrink-0" />
                 MediTrack Administration
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
                 Doctor Management
               </h1>
 
@@ -582,7 +611,7 @@ const AdminDoctors = () => {
               </p>
             </div>
 
-            <div className="hidden h-28 w-28 items-center justify-center rounded-3xl border border-white/15 bg-white/10 md:flex">
+            <div className="hidden h-28 w-28 shrink-0 items-center justify-center rounded-3xl border border-white/15 bg-white/10 md:flex">
               <Stethoscope
                 size={55}
                 className="text-teal-300"
@@ -592,16 +621,17 @@ const AdminDoctors = () => {
           </div>
         </motion.div>
 
-        {/* =================================================
-            ALERTS
-        ================================================= */}
+        {/* ALERTS */}
 
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
+
           {error && (
             <motion.div
+              key="error"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
+              role="alert"
               className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
             >
               <AlertCircle
@@ -609,13 +639,15 @@ const AdminDoctors = () => {
                 className="mt-0.5 shrink-0"
               />
 
-              <span className="flex-1">
+              <span className="min-w-0 flex-1 wrap-break-word">
                 {error}
               </span>
 
               <button
+                type="button"
                 onClick={() => setError("")}
                 aria-label="Dismiss error"
+                className="shrink-0 rounded-lg p-1 transition hover:bg-rose-100"
               >
                 <X size={18} />
               </button>
@@ -624,20 +656,21 @@ const AdminDoctors = () => {
 
           {success && (
             <motion.div
+              key="success"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
+              role="status"
               className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
             >
-              <CheckCircle2 size={19} />
-              {success}
+              <CheckCircle2 size={19} className="shrink-0" />
+              <span className="min-w-0 wrap-break-word">{success}</span>
             </motion.div>
           )}
+
         </AnimatePresence>
 
-        {/* =================================================
-            STATISTICS
-        ================================================= */}
+        {/* STATISTICS */}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
@@ -649,23 +682,23 @@ const AdminDoctors = () => {
                 key={item.title}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.08 }}
-                whileHover={{ y: -5 }}
+                transition={{ delay: index * 0.07 }}
+                whileHover={{ y: -4 }}
                 className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-lg"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
 
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-500">
                       {item.title}
                     </p>
 
-                    <h3 className="mt-2 text-3xl font-bold text-slate-900">
+                    <h3 className="mt-2 text-3xl font-bold tabular-nums text-slate-900">
                       {item.value}
                     </h3>
                   </div>
 
-                  <div className={`rounded-2xl p-3 ${item.color}`}>
+                  <div className={`shrink-0 rounded-2xl p-3 ${item.color}`}>
                     <Icon size={24} />
                   </div>
 
@@ -680,9 +713,7 @@ const AdminDoctors = () => {
 
         </div>
 
-        {/* =================================================
-            ADD / EDIT DOCTOR FORM
-        ================================================= */}
+        {/* ADD / EDIT DOCTOR FORM */}
 
         <motion.section
           id="doctor-form"
@@ -697,10 +728,10 @@ const AdminDoctors = () => {
 
           {/* FORM HEADER */}
 
-          <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
+          <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-5 sm:px-7">
 
             <div
-              className={`rounded-xl p-3 ${
+              className={`shrink-0 rounded-xl p-3 ${
                 editingDoctor
                   ? "bg-blue-50 text-blue-700"
                   : "bg-teal-50 text-teal-700"
@@ -713,14 +744,14 @@ const AdminDoctors = () => {
               )}
             </div>
 
-            <div className="flex-1">
-              <h2 className="text-lg font-bold text-slate-900">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
                 {editingDoctor
                   ? "Edit Doctor Details"
                   : "Add New Doctor"}
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
                 {editingDoctor
                   ? `Updating information for ${editingDoctor.doctor_name}`
                   : "Enter the doctor's professional and contact information."}
@@ -728,7 +759,7 @@ const AdminDoctors = () => {
             </div>
 
             {editingDoctor && (
-              <span className="hidden rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 sm:inline-flex">
+              <span className="hidden shrink-0 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 sm:inline-flex">
                 Editing Mode
               </span>
             )}
@@ -737,40 +768,44 @@ const AdminDoctors = () => {
 
           <form
             onSubmit={addDoctor}
-            className="p-5 sm:p-7"
+            className="p-4 sm:p-6 lg:p-7"
           >
 
             {/* PROFESSIONAL INFORMATION */}
 
             <div className="mb-6">
 
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-teal-700">
+              <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700 sm:text-sm">
+                <Stethoscope size={17} />
                 Professional Information
               </h3>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="doctor_name">
                     Doctor Name *
                   </label>
 
                   <input
+                    id="doctor_name"
                     className={inputClass}
                     placeholder="Enter doctor name"
                     name="doctor_name"
                     value={form.doctor_name}
                     onChange={handleChange}
+                    autoComplete="name"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="specialization">
                     Specialization *
                   </label>
 
                   <input
+                    id="specialization"
                     className={inputClass}
                     placeholder="e.g. Cardiologist"
                     name="specialization"
@@ -781,11 +816,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="department_id">
                     Department *
                   </label>
 
                   <select
+                    id="department_id"
                     className={inputClass}
                     name="department_id"
                     value={form.department_id}
@@ -808,11 +844,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="qualification">
                     Qualification
                   </label>
 
                   <input
+                    id="qualification"
                     className={inputClass}
                     placeholder="e.g. MBBS, MD"
                     name="qualification"
@@ -822,11 +859,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="experience">
                     Experience
                   </label>
 
                   <input
+                    id="experience"
                     className={inputClass}
                     placeholder="e.g. 8 years"
                     name="experience"
@@ -836,11 +874,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="consultation_fee">
                     Consultation Fee (₹)
                   </label>
 
                   <input
+                    id="consultation_fee"
                     className={inputClass}
                     type="number"
                     min="0"
@@ -858,55 +897,61 @@ const AdminDoctors = () => {
 
             <div className="mb-6 border-t border-slate-100 pt-6">
 
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-teal-700">
+              <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700 sm:text-sm">
+                <Phone size={17} />
                 Contact Information
               </h3>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="phone">
                     Phone Number *
                   </label>
 
                   <input
+                    id="phone"
                     className={inputClass}
                     type="tel"
                     placeholder="Enter phone number"
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
+                    autoComplete="tel"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="email">
                     Email Address
                   </label>
 
                   <input
+                    id="email"
                     className={inputClass}
                     type="email"
                     placeholder="doctor@example.com"
                     name="email"
                     value={form.email}
                     onChange={handleChange}
+                    autoComplete="email"
                   />
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="photo">
                     Profile Photo URL
                   </label>
 
                   <div className="relative">
                     <ImageIcon
                       size={17}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                     />
 
                     <input
+                      id="photo"
                       className={`${inputClass} pl-10`}
                       type="url"
                       placeholder="https://example.com/photo.jpg"
@@ -922,28 +967,31 @@ const AdminDoctors = () => {
               {/* PHOTO PREVIEW */}
 
               {previewImage && (
-                <div className="mt-5 flex items-center gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
-
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-5 flex flex-col items-start gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:flex-row sm:items-center"
+                >
                   <img
                     src={getDoctorImage(previewImage)}
-                    alt="Doctor preview"
-                    className="h-20 w-20 rounded-xl border border-slate-200 bg-white object-cover"
+                    alt="Doctor profile preview"
+                    className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 bg-white object-cover"
                     onError={(e) => {
-                      e.currentTarget.style.display = "none";
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = doctorImages[0];
                     }}
                   />
 
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-700">
                       Profile Photo Preview
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
                       This image will be used in the doctor's profile.
                     </p>
                   </div>
-
-                </div>
+                </motion.div>
               )}
 
             </div>
@@ -952,18 +1000,20 @@ const AdminDoctors = () => {
 
             <div className="border-t border-slate-100 pt-6">
 
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-teal-700">
+              <h3 className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700 sm:text-sm">
+                <CalendarDays size={17} />
                 Schedule & Availability
               </h3>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="working_days">
                     Working Days
                   </label>
 
                   <input
+                    id="working_days"
                     className={inputClass}
                     placeholder="e.g. Monday - Saturday"
                     name="working_days"
@@ -973,11 +1023,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="working_hours">
                     Working Hours
                   </label>
 
                   <input
+                    id="working_hours"
                     className={inputClass}
                     placeholder="e.g. 09:00 AM - 05:00 PM"
                     name="working_hours"
@@ -987,11 +1038,12 @@ const AdminDoctors = () => {
                 </div>
 
                 <div>
-                  <label className={labelClass}>
+                  <label className={labelClass} htmlFor="availability">
                     Availability
                   </label>
 
                   <select
+                    id="availability"
                     className={inputClass}
                     name="availability"
                     value={form.availability}
@@ -1013,12 +1065,13 @@ const AdminDoctors = () => {
 
             {/* FORM BUTTONS */}
 
-            <div className="mt-7 flex flex-col justify-end gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+            <div className="mt-7 flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-6 sm:flex-row">
 
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                disabled={saving}
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
               >
                 {editingDoctor
                   ? "Cancel Editing"
@@ -1034,17 +1087,14 @@ const AdminDoctors = () => {
                 }}
                 type="submit"
                 disabled={saving}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-7 py-3 text-sm font-semibold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   editingDoctor
                     ? "bg-linear-to-r from-blue-600 to-blue-700 shadow-blue-600/20 hover:from-blue-700 hover:to-blue-800"
                     : "bg-linear-to-r from-teal-600 to-teal-700 shadow-teal-600/20 hover:from-teal-700 hover:to-teal-800"
                 }`}
               >
                 {saving ? (
-                  <RefreshCw
-                    size={18}
-                    className="animate-spin"
-                  />
+                  <RefreshCw size={18} className="animate-spin" />
                 ) : editingDoctor ? (
                   <Save size={18} />
                 ) : (
@@ -1065,18 +1115,16 @@ const AdminDoctors = () => {
           </form>
         </motion.section>
 
-        {/* =================================================
-            DOCTORS LIST
-        ================================================= */}
+        {/* DOCTORS LIST */}
 
         <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
 
           {/* LIST HEADER */}
 
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-7 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 px-4 py-5 sm:px-7 md:flex-row md:items-center">
 
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
                 Medical Professionals
               </h2>
 
@@ -1085,19 +1133,35 @@ const AdminDoctors = () => {
               </p>
             </div>
 
-            <div className="relative w-full md:max-w-xs">
+            <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
 
-              <Search
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <div className="relative min-w-0 flex-1 md:w-64">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
 
-              <input
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
-                placeholder="Search doctors..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+                <input
+                  aria-label="Search doctors"
+                  className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                  placeholder="Search doctors..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => refreshData(true)}
+                disabled={refreshing}
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 disabled:opacity-60"
+              >
+                <RefreshCw
+                  size={16}
+                  className={refreshing ? "animate-spin" : ""}
+                />
+                Refresh
+              </button>
 
             </div>
 
@@ -1106,7 +1170,8 @@ const AdminDoctors = () => {
           {/* LOADING */}
 
           {loading ? (
-            <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 xl:grid-cols-3">
+
+            <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2 sm:p-7 xl:grid-cols-3">
 
               {[1, 2, 3].map((item) => (
                 <div
@@ -1114,23 +1179,21 @@ const AdminDoctors = () => {
                   className="animate-pulse rounded-2xl border border-slate-100 p-5"
                 >
                   <div className="flex gap-4">
+                    <div className="h-16 w-16 shrink-0 rounded-2xl bg-slate-200" />
 
-                    <div className="h-16 w-16 rounded-2xl bg-slate-200" />
-
-                    <div className="flex-1 space-y-3 py-2">
+                    <div className="min-w-0 flex-1 space-y-3 py-2">
                       <div className="h-4 w-3/4 rounded bg-slate-200" />
                       <div className="h-3 w-1/2 rounded bg-slate-100" />
                     </div>
-
                   </div>
 
                   <div className="mt-6 h-3 rounded bg-slate-100" />
                   <div className="mt-3 h-3 w-2/3 rounded bg-slate-100" />
-
                 </div>
               ))}
 
             </div>
+
           ) : filteredDoctors.length === 0 ? (
 
             /* EMPTY STATE */
@@ -1138,7 +1201,11 @@ const AdminDoctors = () => {
             <div className="px-5 py-16 text-center">
 
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
-                <Stethoscope size={30} />
+                {search ? (
+                  <Search size={30} />
+                ) : (
+                  <Stethoscope size={30} />
+                )}
               </div>
 
               <h3 className="text-lg font-bold text-slate-800">
@@ -1147,11 +1214,21 @@ const AdminDoctors = () => {
                   : "No doctors registered yet"}
               </h3>
 
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
                 {search
                   ? "Try searching with another name or specialization."
                   : "Add your first doctor using the form above."}
               </p>
+
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="mt-4 text-sm font-semibold text-teal-700 hover:text-teal-800"
+                >
+                  Clear Search
+                </button>
+              )}
 
             </div>
 
@@ -1159,7 +1236,7 @@ const AdminDoctors = () => {
 
             /* DOCTOR CARDS */
 
-            <div className="grid grid-cols-1 gap-5 p-5 md:grid-cols-2 xl:grid-cols-3 sm:p-7">
+            <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2 sm:p-7 xl:grid-cols-3">
 
               <AnimatePresence mode="popLayout">
 
@@ -1198,7 +1275,7 @@ const AdminDoctors = () => {
                       whileHover={{
                         y: -4,
                       }}
-                      className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-xl ${
+                      className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-xl ${
                         editingDoctor &&
                         String(editingDoctor.id) === String(doctor.id)
                           ? "border-blue-300 ring-2 ring-blue-500/10"
@@ -1206,13 +1283,13 @@ const AdminDoctors = () => {
                       }`}
                     >
 
-                      <div className="h-2 bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500" />
+                      <div className="h-1.5 shrink-0 bg-linear-to-r from-teal-500 via-cyan-500 to-blue-500" />
 
-                      <div className="p-5">
+                      <div className="flex flex-1 flex-col p-4 sm:p-5">
 
                         {/* DOCTOR BASIC INFO */}
 
-                        <div className="flex items-start gap-4">
+                        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
 
                           <img
                             src={image}
@@ -1226,17 +1303,16 @@ const AdminDoctors = () => {
                           />
 
                           <div className="min-w-0 flex-1">
-
-                            <h3 className="truncate text-base font-bold text-slate-900">
-                              {doctor.doctor_name}
+                            <h3 className="wrap-break-word text-base font-bold text-slate-900">
+                              {doctor.doctor_name || "Unnamed Doctor"}
                             </h3>
 
-                            <p className="mt-1 text-sm font-medium text-teal-700">
+                            <p className="mt-1 wrap-break-word text-sm font-medium text-teal-700">
                               {doctor.specialization ||
                                 "Medical Professional"}
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 wrap-break-word text-xs text-slate-500">
                               {doctor.qualification ||
                                 "Qualification not provided"}
                             </p>
@@ -1247,50 +1323,43 @@ const AdminDoctors = () => {
 
                         {/* DOCTOR DETAILS */}
 
-                        <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+                        <div className="mt-5 flex-1 space-y-3 border-t border-slate-100 pt-4">
 
-                          <div className="flex items-center gap-3 text-sm text-slate-600">
-
-                            <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
+                          <div className="flex min-w-0 items-center gap-3 text-sm text-slate-600">
+                            <div className="shrink-0 rounded-lg bg-blue-50 p-2 text-blue-600">
                               <Building2 size={15} />
                             </div>
 
-                            <span className="truncate">
+                            <span className="min-w-0 wrap-break-word">
                               {doctor.department_name ||
                                 "Department not assigned"}
                             </span>
-
                           </div>
 
-                          <div className="flex items-center gap-3 text-sm text-slate-600">
-
-                            <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+                          <div className="flex min-w-0 items-center gap-3 text-sm text-slate-600">
+                            <div className="shrink-0 rounded-lg bg-emerald-50 p-2 text-emerald-600">
                               <Phone size={15} />
                             </div>
 
-                            <span>
+                            <span className="min-w-0 break-all">
                               {doctor.phone ||
                                 "Phone not provided"}
                             </span>
-
                           </div>
 
-                          <div className="flex items-center gap-3 text-sm text-slate-600">
-
-                            <div className="rounded-lg bg-violet-50 p-2 text-violet-600">
+                          <div className="flex min-w-0 items-center gap-3 text-sm text-slate-600">
+                            <div className="shrink-0 rounded-lg bg-violet-50 p-2 text-violet-600">
                               <Mail size={15} />
                             </div>
 
-                            <span className="truncate">
+                            <span className="min-w-0 break-all">
                               {doctor.email ||
                                 "Email not provided"}
                             </span>
-
                           </div>
 
-                          <div className="flex items-center gap-3 text-sm text-slate-600">
-
-                            <div className="rounded-lg bg-amber-50 p-2 text-amber-600">
+                          <div className="flex min-w-0 items-center gap-3 text-sm text-slate-600">
+                            <div className="shrink-0 rounded-lg bg-amber-50 p-2 text-amber-600">
                               <DollarSign size={15} />
                             </div>
 
@@ -1301,23 +1370,18 @@ const AdminDoctors = () => {
                                 ? `₹${doctor.consultation_fee}`
                                 : "Fee not specified"}
                             </span>
-
                           </div>
 
                           {(doctor.working_days ||
                             doctor.working_hours) && (
-                            <div className="flex items-start gap-3 text-sm text-slate-600">
-
-                              <div className="rounded-lg bg-cyan-50 p-2 text-cyan-600">
+                            <div className="flex min-w-0 items-start gap-3 text-sm text-slate-600">
+                              <div className="shrink-0 rounded-lg bg-cyan-50 p-2 text-cyan-600">
                                 <CalendarDays size={15} />
                               </div>
 
-                              <div className="min-w-0">
-
+                              <div className="min-w-0 wrap-break-word">
                                 {doctor.working_days && (
-                                  <p>
-                                    {doctor.working_days}
-                                  </p>
+                                  <p>{doctor.working_days}</p>
                                 )}
 
                                 {doctor.working_hours && (
@@ -1325,91 +1389,76 @@ const AdminDoctors = () => {
                                     {doctor.working_hours}
                                   </p>
                                 )}
-
                               </div>
-
                             </div>
                           )}
 
                         </div>
 
-                        {/* STATUS AND ACTIONS */}
+                        {/* STATUS */}
 
-                        <div className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-4">
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
 
-                          <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex max-w-full items-center rounded-full border px-3 py-1.5 text-xs font-semibold ${getAvailabilityStyle(
+                              doctor.availability
+                            )}`}
+                          >
+                            <span className="mr-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
 
-                            <span
-                              className={`inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold ${getAvailabilityStyle(
-                                doctor.availability
-                              )}`}
-                            >
-                              <span className="mr-2 h-1.5 w-1.5 rounded-full bg-current" />
+                            {doctor.availability ||
+                              "Not Available"}
+                          </span>
 
-                              {doctor.availability ||
-                                "Not Available"}
-                            </span>
+                          {editingDoctor &&
+                            String(editingDoctor.id) ===
+                              String(doctor.id) && (
+                              <span className="text-xs font-semibold text-blue-600">
+                                Currently Editing
+                              </span>
+                            )}
 
-                            {editingDoctor &&
-                              String(editingDoctor.id) ===
-                                String(doctor.id) && (
-                                <span className="text-xs font-semibold text-blue-600">
-                                  Currently Editing
-                                </span>
-                              )}
+                        </div>
 
-                          </div>
+                        {/* ACTIONS */}
 
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="mt-4 grid grid-cols-[1fr_1fr_auto] gap-2">
 
-                            {/* EDIT */}
+                          <button
+                            type="button"
+                            onClick={() => editDoctor(doctor)}
+                            className="inline-flex min-w-0 min-h-10 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 sm:px-3"
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
 
-                            <button
-                              type="button"
-                              onClick={() => editDoctor(doctor)}
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-                            >
-                              <Pencil size={14} />
-                              Edit
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => openStatusEditor(doctor)}
+                            className="inline-flex min-w-0 min-h-10 items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-2 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-100 sm:px-3"
+                          >
+                            <Activity size={14} />
+                            Status
+                          </button>
 
-                            {/* STATUS */}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openStatusEditor(doctor)
-                              }
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2.5 text-xs font-semibold text-teal-700 transition hover:bg-teal-100"
-                            >
-                              <Activity size={14} />
-                              Status
-                            </button>
-
-                            {/* DELETE */}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                deleteDoctor(doctor.id)
-                              }
-                              disabled={
-                                deletingId === doctor.id
-                              }
-                              aria-label={`Delete ${doctor.doctor_name}`}
-                              className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
-                            >
-                              {deletingId === doctor.id ? (
-                                <RefreshCw
-                                  size={16}
-                                  className="animate-spin"
-                                />
-                              ) : (
-                                <Trash2 size={16} />
-                              )}
-                            </button>
-
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteDoctor(doctor.id)}
+                            disabled={deletingId === doctor.id}
+                            aria-label={`Delete ${doctor.doctor_name}`}
+                            title="Delete doctor"
+                            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {deletingId === doctor.id ? (
+                              <RefreshCw
+                                size={16}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2 size={16} />
+                            )}
+                          </button>
 
                         </div>
 
@@ -1426,17 +1475,23 @@ const AdminDoctors = () => {
           {/* LIST FOOTER */}
 
           {!loading && doctors.length > 0 && (
-            <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-xs text-slate-500 sm:px-7">
-              Showing {filteredDoctors.length} of{" "}
-              {doctors.length} registered doctors
+            <div className="flex flex-col gap-1 border-t border-slate-100 bg-slate-50 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <span>
+                Showing {filteredDoctors.length} of{" "}
+                {doctors.length} registered doctors
+              </span>
+
+              {search && (
+                <span>
+                  Search: "{search}"
+                </span>
+              )}
             </div>
           )}
 
         </section>
 
-        {/* =================================================
-            AVAILABILITY MODAL
-        ================================================= */}
+        {/* AVAILABILITY MODAL */}
 
         <AnimatePresence>
           {statusDoctor && (
@@ -1445,8 +1500,12 @@ const AdminDoctors = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-              onClick={() => setStatusDoctor(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-4"
+              onClick={() => {
+                if (updatingId !== statusDoctor.id) {
+                  setStatusDoctor(null);
+                }
+              }}
             >
 
               <motion.div
@@ -1466,17 +1525,27 @@ const AdminDoctors = () => {
                   scale: 0.96,
                 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="availability-title"
+                className="my-auto w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
               >
 
-                <div className="mb-5 flex items-center justify-between">
+                <div className="mb-5 flex items-start justify-between gap-3">
 
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">
+                  <div className="min-w-0">
+                    <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                      <Activity size={22} />
+                    </div>
+
+                    <h3
+                      id="availability-title"
+                      className="text-lg font-bold text-slate-900"
+                    >
                       Update Availability
                     </h3>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 wrap-break-word text-sm text-slate-500">
                       {statusDoctor.doctor_name}
                     </p>
                   </div>
@@ -1484,19 +1553,24 @@ const AdminDoctors = () => {
                   <button
                     type="button"
                     onClick={() => setStatusDoctor(null)}
-                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
-                    aria-label="Close"
+                    disabled={updatingId === statusDoctor.id}
+                    className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                    aria-label="Close availability editor"
                   >
                     <X size={20} />
                   </button>
 
                 </div>
 
-                <label className={labelClass}>
+                <label
+                  className={labelClass}
+                  htmlFor="availability-modal"
+                >
                   Select Availability
                 </label>
 
                 <select
+                  id="availability-modal"
                   className={inputClass}
                   value={selectedStatus}
                   onChange={(e) =>
@@ -1513,12 +1587,13 @@ const AdminDoctors = () => {
                   ))}
                 </select>
 
-                <div className="mt-6 flex justify-end gap-3">
+                <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 
                   <button
                     type="button"
                     onClick={() => setStatusDoctor(null)}
-                    className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                    disabled={updatingId === statusDoctor.id}
+                    className="min-h-11 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1526,10 +1601,8 @@ const AdminDoctors = () => {
                   <button
                     type="button"
                     onClick={changeAvailability}
-                    disabled={
-                      updatingId === statusDoctor.id
-                    }
-                    className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+                    disabled={updatingId === statusDoctor.id}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {updatingId === statusDoctor.id && (
                       <RefreshCw

@@ -131,7 +131,7 @@ const AmbulancePage = () => {
               <div className="flex flex-wrap gap-4">
 
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+91XXXXXXXXXX"
                   className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white px-7 py-4 rounded-xl font-bold shadow-lg hover:-translate-y-1 transition-all duration-300"
                 >
 
@@ -474,7 +474,7 @@ const AmbulancePage = () => {
 
 
               <a
-                href="tel:+919876543210"
+                href="tel:+91XXXXXXXXXX"
                 className="inline-flex items-center gap-3 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-xl font-bold shadow-lg transition-all duration-300 hover:-translate-y-1"
               >
 
@@ -650,13 +650,13 @@ const AmbulancePage = () => {
 
 
           <a
-            href="tel:+919876543210"
+            href="tel:+91XXXXXXXXXX"
             className="inline-flex items-center justify-center gap-3 bg-white text-red-700 px-9 py-4 rounded-xl font-bold text-lg shadow-xl hover:bg-red-50 hover:-translate-y-1 transition-all duration-300"
           >
 
             <Phone size={22} />
 
-            +91 98765 43210
+            +91XXXXXXXXXX
 
           </a>
 

@@ -67,6 +67,9 @@ import Appointments from "./pages/Appointments";
 import ServicesPage from "./pages/ServicesPage";
 import ContactUsPage from "./pages/ContactUsPage";
 
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsAndConditions from "./pages/TermsAndConditions";
+
 // =========================================================
 // SERVICE PAGES
 // =========================================================
@@ -104,44 +107,6 @@ import BillingList from "./pages/BillingList";
 
 import AdminDoctors from "./pages/AdminDoctors";
 import AdminDepartments from "./pages/AdminDepartments";
-
-// =========================================================
-// PRIVACY POLICY PAGE
-// =========================================================
-
-const PrivacyPolicyPage = () => {
-  return (
-    <div className="min-h-screen bg-slate-50 px-6 py-16">
-      <div className="mx-auto max-w-4xl rounded-3xl border border-slate-100 bg-white p-8 shadow-sm md:p-12">
-
-        <div className="mb-8">
-          <span className="mb-5 inline-flex items-center rounded-full bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-700">
-            MediTrack
-          </span>
-
-          <h1 className="mb-4 text-3xl font-bold text-slate-900 md:text-4xl">
-            Privacy Policy
-          </h1>
-
-          <p className="leading-relaxed text-slate-500">
-            Your privacy is important to us. This page will explain
-            how MediTrack collects, uses, stores, and protects
-            information when you use our platform.
-          </p>
-        </div>
-
-        <div className="border-t border-slate-100 pt-6">
-          <p className="leading-8 text-slate-600">
-            The complete privacy policy will be published here.
-            Please contact the MediTrack team if you have questions
-            about privacy or the handling of your information.
-          </p>
-        </div>
-
-      </div>
-    </div>
-  );
-};
 
 // =========================================================
 // UNAUTHORIZED PAGE
@@ -383,9 +348,18 @@ function AppContent() {
           element={<ContactUsPage />}
         />
 
+        {/* =====================================================
+            PRIVACY POLICY AND TERMS & CONDITIONS
+        ===================================================== */}
+
         <Route
           path="/privacy-policy"
           element={<PrivacyPolicyPage />}
+        />
+
+        <Route
+          path="/terms"
+          element={<TermsAndConditions />}
         />
 
         {/* =====================================================

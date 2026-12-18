@@ -23,7 +23,7 @@ const Footer = () => {
     { name: "About Hospital", path: "/about" },
     { name: "Our Doctors", path: "/doctors" },
     { name: "Departments", path: "/departments" },
-    { name: "Book Appointment", path: "/appointments/form" },
+    { name: "Book Appointment", path: "/appointment" },
   ];
 
   const services = [
@@ -211,7 +211,7 @@ const Footer = () => {
                   </h4>
 
                   <p className="text-sm text-gray-400 leading-6">
-                    Add your hospital address here
+                      Hyderabad, Telangana, India
                   </p>
                 </div>
               </div>
@@ -228,7 +228,7 @@ const Footer = () => {
                   </h4>
 
                   <p className="text-sm text-gray-400 leading-6">
-                    Add your hospital phone number
+                    +91XXXXXXXXXX
                   </p>
                 </div>
               </div>
@@ -245,7 +245,7 @@ const Footer = () => {
                   </h4>
 
                   <p className="text-sm text-gray-400 leading-6 break-all">
-                    Add your hospital email address
+                    hospitalmanagement.meditrack@gmail.com
                   </p>
                 </div>
               </div>

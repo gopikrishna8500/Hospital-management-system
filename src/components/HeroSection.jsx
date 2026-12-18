@@ -63,7 +63,7 @@ const HeroSection = () => {
       description:
         "Bring administration and patient-care workflows together with an organized digital hospital management experience.",
       button: "Book an Appointment",
-      link: "/appointments/form",
+      link: "/appointment",
       secondaryButton: "Request a Demo",
       secondaryLink: "/contact-us",
     },
@@ -456,7 +456,7 @@ const HeroSection = () => {
             >
 
               <button
-                onClick={() => navigate("/appointments/form")}
+                onClick={() => navigate("/appointment")}
                 className="group inline-flex items-center justify-center gap-3 rounded-xl bg-teal-500 px-9 py-4 text-sm font-bold text-white shadow-xl shadow-teal-950/30 transition-all duration-300 hover:-translate-y-1 hover:bg-teal-400"
               >
                 Book Appointment

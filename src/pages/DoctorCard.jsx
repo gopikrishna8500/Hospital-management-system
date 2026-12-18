@@ -90,20 +90,20 @@ const DoctorCard = ({ doctor }) => {
     }
   };
 
-  const handleBooking = () => {
-    if (!isAvailable) return;
+ const handleBooking = () => {
+  if (!isAvailable) return;
 
-    navigate("/appointments/form", {
-      state: {
-        doctor: {
-          id: doctor.id,
-          doctor_name: doctor.name,
-          specialization: doctor.specialization,
-          department_name: doctor.department,
-        },
+  navigate("/appointment", {
+    state: {
+      doctor: {
+        id: doctor.id,
+        doctor_name: doctor.name,
+        specialization: doctor.specialization,
+        department_name: doctor.department,
       },
-    });
-  };
+    },
+  });
+};
 
   return (
     <motion.div
